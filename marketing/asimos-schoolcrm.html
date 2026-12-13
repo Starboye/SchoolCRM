@@ -385,6 +385,11 @@
       padding: 0.24rem 0.75rem; border-radius: 999px;
     }
     .plan-card h3 { font-size: 1.3rem; color: var(--navy); margin-bottom: 0.25rem; }
+    .plan-price { color: var(--navy); font-size: 2rem; font-weight: 800; line-height: 1.2; margin: 0.45rem 0 0.15rem; }
+    .plan-price span { color: var(--text-3); font-size: 0.82rem; font-weight: 500; }
+    .plan-price-note { color: var(--text-3); font-size: 0.76rem; margin: 0 0 0.65rem; }
+    .pricing-billing { margin-top: 1.5rem; text-align: center; color: var(--navy); font-weight: 700; }
+    .pricing-tax { text-align: center; color: var(--text-3); font-size: 0.78rem; }
     .plan-sub { font-size: 0.86rem; color: var(--text-3); margin-bottom: 1.1rem; }
     .plan-card .check-list { margin-bottom: 1.4rem; flex: 1; }
     .compare-details { margin-top: 2rem; text-align: center; }
@@ -482,7 +487,21 @@
       background: rgba(1, 41, 112, 0.86); align-items: center; justify-content: center; padding: 1.5rem;
     }
     .modal-backdrop.open { display: flex; }
-    .lightbox-img { max-width: 94vw; max-height: 88vh; border-radius: var(--radius-sm); box-shadow: 0 16px 56px rgba(0, 0, 0, 0.45); }
+    .lightbox-img { max-width: 88vw; max-height: 84vh; object-fit: contain; border-radius: var(--radius-sm); box-shadow: 0 16px 56px rgba(0, 0, 0, 0.45); }
+    .lightbox-nav[hidden], .lightbox-counter[hidden] { display: none; }
+    .lightbox-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 46px; height: 46px; border: 1px solid rgba(255,255,255,.55);
+      border-radius: 50%; background: rgba(255,255,255,.96); color: var(--navy);
+      font-size: 1.6rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .lightbox-prev { left: 1.25rem; }
+    .lightbox-next { right: 1.25rem; }
+    .lightbox-counter {
+      position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%);
+      color: #fff; background: rgba(1,41,112,.82); padding: .35rem .8rem;
+      border-radius: 999px; font-size: .82rem; font-weight: 600;
+    }
     .modal-close {
       position: absolute; top: 1rem; right: 1.25rem;
       background: #fff; color: var(--navy); border: 1px solid var(--border);
@@ -497,6 +516,12 @@
     .legal-dialog p { font-size: 0.9rem; margin-bottom: 0.65rem; }
 
     /* Responsive */
+    @media (max-width: 640px) {
+      .lightbox-nav { width: 38px; height: 38px; font-size: 1.25rem; }
+      .lightbox-prev { left: 0.35rem; }
+      .lightbox-next { right: 0.35rem; }
+      .lightbox-img { max-width: 94vw; max-height: 78vh; }
+    }
     @media (max-width: 1024px) {
       .hero-grid, .story-slide.active, .tour-card, .conversion-box { grid-template-columns: 1fr; }
       .steps-grid, .trust-grid { grid-template-columns: repeat(2, 1fr); }
@@ -765,7 +790,7 @@
         <div class="section-head">
           <span class="eyebrow">Visual Product Tour</span>
           <h2>Explore the CampusToday Platform.</h2>
-          <p>Browse all 10 application screens below. Click any primary image to view it enlarged.</p>
+          <p>Browse all 10 application screens below. Click any image to view it enlarged, then use the arrows to explore the other screens.</p>
         </div>
 
         <div class="tour-card">
@@ -854,7 +879,7 @@
         </div>
         <div class="steps-grid">
           <article class="step-card"><div class="step-num">1</div><h3>Configure School Structure</h3><p>Set up classes, sections, subjects, and academic fee terms.</p></article>
-          <article class="step-card"><div class="step-num">2</div><h3>Provide Role Access</h3><p>Issue dedicated logins to Administrators, Teachers, and Students.</p></article>
+          <article class="step-card"><div class="step-num">2</div><h3>School Access Control</h3><p>Issue dedicated logins to Administrators, Teachers, and Students.</p></article>
           <article class="step-card"><div class="step-num">3</div><h3>Manage Daily Operations</h3><p>Record attendance, homework, marks, fees, and timetables online.</p></article>
           <article class="step-card"><div class="step-num">4</div><h3>Maintain Oversight</h3><p>Review school dashboards and approve schedules from one console.</p></article>
         </div>
@@ -881,7 +906,7 @@
           </article>
           <article class="trust-card">
             <div class="trust-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
-            <h3>Automatic Session Timeout</h3>
+            <h3>Automatic Log out</h3>
             <p>Inactive sessions sign out automatically—ideal for shared school administrative computers.</p>
           </article>
           <article class="trust-card">
@@ -905,6 +930,7 @@
         <div class="plans-grid">
           <article class="plan-card">
             <h3>Basic</h3>
+            <div class="plan-price">₹9 <span>/ student / month</span></div>
             <p class="plan-sub">Essential daily operations for growing schools.</p>
             <ul class="check-list">
               <li>Admin, Teacher &amp; Student logins</li>
@@ -916,8 +942,9 @@
           </article>
 
           <article class="plan-card recommended">
-            <span class="plan-pill">Most Popular</span>
+            <span class="plan-pill">Most Popular · Best value</span>
             <h3>Gold</h3>
+            <div class="plan-price">₹25 <span>/ student / month</span></div>
             <p class="plan-sub">Complete academics, fee tracking &amp; timetables.</p>
             <ul class="check-list">
               <li>Everything in Basic</li>
@@ -931,6 +958,8 @@
 
           <article class="plan-card">
             <h3>Premium</h3>
+            <div class="plan-price">₹50 <span>/ student / month</span></div>
+            <p class="plan-price-note">Negotiable</p>
             <p class="plan-sub">Full school oversight, staff permissions &amp; insights.</p>
             <ul class="check-list">
               <li>Everything in Gold</li>
@@ -942,6 +971,8 @@
             <a href="#demo-enquiry" class="btn btn-ghost">Request Pricing</a>
           </article>
         </div>
+        <p class="pricing-billing">All plans are billed annually.</p>
+        <p class="pricing-tax">Excluding GST, if applicable.</p>
 
         <details class="compare-details">
           <summary class="compare-summary">Compare All Features Side-by-Side</summary>
@@ -1131,7 +1162,10 @@
   <!-- Lightbox -->
   <div class="modal-backdrop" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged screenshot">
     <button class="modal-close" id="lightboxClose" type="button" aria-label="Close">&times;</button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous application screen">&#8592;</button>
     <img class="lightbox-img" id="lightboxImg" src="" alt="Enlarged CampusToday screen">
+    <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="Next application screen">&#8594;</button>
+    <span class="lightbox-counter" id="lightboxCounter" aria-live="polite"></span>
   </div>
 
   <!-- Legal Modal -->
@@ -1228,25 +1262,67 @@
         b.type = 'button';
         b.className = 'tour-thumb' + (i === 0 ? ' active' : '');
         b.innerHTML = '<img src="' + s.src + '" alt="' + s.title + '" loading="lazy"><span>' + (i + 1) + '. ' + s.title + '</span>';
-        b.addEventListener('click', function () { showTour(i); });
+        b.addEventListener('click', function () { openTourLightbox(i); });
         tourThumbs.appendChild(b);
       });
       document.getElementById('tourPrev').addEventListener('click', function () { showTour(tourIdx - 1); });
       document.getElementById('tourNext').addEventListener('click', function () { showTour(tourIdx + 1); });
 
-      // Lightbox
+      // Lightbox and navigable 10-screen product gallery
       var lightbox = document.getElementById('lightbox');
       var lightboxImg = document.getElementById('lightboxImg');
       var lightboxClose = document.getElementById('lightboxClose');
+      var lightboxPrev = document.getElementById('lightboxPrev');
+      var lightboxNext = document.getElementById('lightboxNext');
+      var lightboxCounter = document.getElementById('lightboxCounter');
+      var lightboxTourIndex = -1;
+
       function openLightbox(src, alt) {
+        lightboxTourIndex = -1;
         lightboxImg.src = src;
         if (alt) lightboxImg.alt = alt;
+        lightboxPrev.hidden = true;
+        lightboxNext.hidden = true;
+        lightboxCounter.hidden = true;
         lightbox.classList.add('open');
         document.body.style.overflow = 'hidden';
         lightboxClose.focus();
       }
-      function closeLightbox() { lightbox.classList.remove('open'); document.body.style.overflow = ''; }
+      function openTourLightbox(index) {
+        lightboxTourIndex = (index + shots.length) % shots.length;
+        var shot = shots[lightboxTourIndex];
+        lightboxImg.src = shot.src;
+        lightboxImg.alt = shot.title;
+        lightboxPrev.hidden = false;
+        lightboxNext.hidden = false;
+        lightboxCounter.hidden = false;
+        lightboxCounter.textContent = (lightboxTourIndex + 1) + ' / ' + shots.length + ' · ' + shot.title;
+        lightbox.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        lightboxClose.focus();
+      }
+      function moveTourLightbox(direction) {
+        if (lightboxTourIndex < 0) return;
+        openTourLightbox(lightboxTourIndex + direction);
+      }
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        document.body.style.overflow = '';
+        lightboxTourIndex = -1;
+      }
+
+      tourFrame.addEventListener('click', function () { openTourLightbox(tourIdx); });
+      tourFrame.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openTourLightbox(tourIdx);
+        }
+      });
+      lightboxPrev.addEventListener('click', function () { moveTourLightbox(-1); });
+      lightboxNext.addEventListener('click', function () { moveTourLightbox(1); });
+
       document.querySelectorAll('[data-lightbox]').forEach(function (el) {
+        if (el.id === 'tourFrame') return;
         el.addEventListener('click', function () {
           var src = el.getAttribute('data-lightbox');
           var img = el.querySelector('img');
@@ -1300,6 +1376,10 @@
         if (e.key === 'Escape') {
           if (lightbox.classList.contains('open')) closeLightbox();
           if (legalModal.classList.contains('open')) closeLegal();
+        }
+        if (lightbox.classList.contains('open') && lightboxTourIndex >= 0) {
+          if (e.key === 'ArrowLeft') moveTourLightbox(-1);
+          if (e.key === 'ArrowRight') moveTourLightbox(1);
         }
       });
 
