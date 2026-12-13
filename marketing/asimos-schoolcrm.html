@@ -1417,8 +1417,8 @@
         if (school.length < 2) { setError('schoolName', 'Enter your school name.'); valid = false; }
         if (name.length < 2) { setError('contactName', 'Enter your name.'); valid = false; }
         if (!desig) { setError('designation', 'Select your role.'); valid = false; }
-        if (!/^[+\\d\\s()-]{8,30}$/.test(phone)) { setError('phone', 'Enter a valid phone number.'); valid = false; }
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { setError('email', 'Enter a valid email.'); valid = false; }
+        if (!/^[+\d\s()-]{8,30}$/.test(phone)) { setError('phone', 'Enter a valid phone number.'); valid = false; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('email', 'Enter a valid email.'); valid = false; }
         if (!type) { setError('schoolType', 'Select school board.'); valid = false; }
         if (!strength) { setError('studentStrength', 'Select student count.'); valid = false; }
 
