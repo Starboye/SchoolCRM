@@ -39,7 +39,7 @@ if (!$input) {
 
 // Honeypot: silently accept bots without saving their submission.
 if (trim((string)($input['website'] ?? '')) !== '') {
-    respond(200, ['success' => true, 'message' => 'Thank you. Your request has been received.']);
+    respond(200, ['success' => true, 'message' => 'Thank you! Your request has been received. Our team will contact you within 24 hours.']);
 }
 
 function field(array $data, string $key, int $max): string {
@@ -129,7 +129,7 @@ try {
 
     respond(201, [
         'success' => true,
-        'message' => 'Thank you. Your demo request has been saved. Our team will contact you soon.',
+        'message' => 'Thank you! Your request has been received. Our team will contact you within 24 hours.',
         'reference' => (int)$pdo->lastInsertId(),
     ]);
 } catch (Throwable $e) {
