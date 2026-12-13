@@ -1450,7 +1450,7 @@
           loadedAt = Date.now();
         } catch (error) {
           statusEl.className = 'form-status error show';
-          statusEl.textContent = error.message || 'Submission failed. Please email asimos.webtech@gmail.com or call +91 95855 73341.';
+          statusEl.textContent = error.message || 'We could not submit your request right now. Please try again later.';
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = 'Request Demo';
