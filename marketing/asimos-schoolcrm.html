@@ -458,8 +458,14 @@
     .field-error { font-size: 0.75rem; color: var(--rose); min-height: 0.95em; }
     .form-status { margin-top: 0.85rem; padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; display: none; }
     .form-status.show { display: block; }
-    .form-status.notice { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
     .form-status.error { background: #fff1f2; color: var(--rose); border: 1px solid #fecdd3; }
+    .success-modal { position: fixed; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center; padding: 1.25rem; background: rgba(8, 20, 48, .62); }
+    .success-modal.open { display: flex; }
+    .success-modal-card { width: min(100%, 460px); padding: 2.25rem 2rem; border-radius: 18px; background: #fff; text-align: center; box-shadow: 0 24px 80px rgba(0,0,0,.28); }
+    .success-modal-title { margin: 0 0 .8rem; color: var(--navy); font-size: 1.65rem; font-weight: 800; }
+    .success-modal-message { margin: 0 0 .55rem; color: var(--text-2); font-size: .98rem; line-height: 1.55; }
+    .success-modal-reference { margin: .8rem 0 1.35rem; color: var(--navy); font-size: .98rem; font-weight: 800; }
+    .success-modal-close { border: 0; cursor: pointer; }
     .status-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.65rem; }
 
     /* Footer */
@@ -1106,6 +1112,15 @@
                 </div>
               </div>
               <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+            <div class="success-modal" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successModalTitle">
+              <div class="success-modal-card">
+                <h2 class="success-modal-title" id="successModalTitle">Thank you! 😊</h2>
+                <p class="success-modal-message">Your request has been received.</p>
+                <p class="success-modal-message">Our team will contact you within 24 hours.</p>
+                <p class="success-modal-reference" id="successReference"></p>
+                <button type="button" class="btn btn-primary success-modal-close" id="successModalClose">Close</button>
+              </div>
+            </div>
             </form>
           </div>
         </div>
@@ -1384,6 +1399,20 @@
       var statusEl = document.getElementById('formStatus');
       var submitBtn = form.querySelector('button[type="submit"]');
       var loadedAt = Date.now();
+      var successModal = document.getElementById('successModal');
+      var successModalClose = document.getElementById('successModalClose');
+
+      function closeSuccessModal() {
+        successModal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+      successModalClose.addEventListener('click', closeSuccessModal);
+      successModal.addEventListener('click', function (event) {
+        if (event.target === successModal) closeSuccessModal();
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && successModal.classList.contains('open')) closeSuccessModal();
+      });
 
       function clearErrors() {
         form.querySelectorAll('.field-error').forEach(function (el) { el.textContent = ''; });
@@ -1444,8 +1473,12 @@
             throw new Error(result.message || 'We could not save your request. Please try again.');
           }
 
-          statusEl.className = 'form-status notice show';
-          statusEl.textContent = result.message + (result.reference ? ' Reference: CT-' + result.reference : '');
+          statusEl.className = 'form-status';
+          statusEl.textContent = '';
+          document.getElementById('successReference').textContent = 'Your Reference ID: ' + result.reference;
+          document.getElementById('successModal').classList.add('open');
+          document.body.style.overflow = 'hidden';
+          document.getElementById('successModalClose').focus();
           form.reset();
           loadedAt = Date.now();
         } catch (error) {
