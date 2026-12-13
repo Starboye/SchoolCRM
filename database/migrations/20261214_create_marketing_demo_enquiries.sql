@@ -3,6 +3,7 @@
 
 CREATE TABLE IF NOT EXISTS marketing_demo_enquiries (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    reference_code VARCHAR(20) NOT NULL,
     school_name VARCHAR(180) NOT NULL,
     contact_name VARCHAR(120) NOT NULL,
     designation VARCHAR(100) NOT NULL,
@@ -16,6 +17,7 @@ CREATE TABLE IF NOT EXISTS marketing_demo_enquiries (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
+    UNIQUE KEY uq_demo_enquiry_reference (reference_code),
     KEY idx_demo_enquiry_created_at (created_at),
     KEY idx_demo_enquiry_status_created (status, created_at),
     KEY idx_demo_enquiry_ip_created (ip_hash, created_at)
