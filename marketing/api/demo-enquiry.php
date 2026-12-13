@@ -109,13 +109,17 @@ try {
         }
     }
 
+    // Generate a non-sequential, unique public reference code.
+    $referenceCode = 'CT-' . strtoupper(bin2hex(random_bytes(5)));
+
     $stmt = $pdo->prepare(
         'INSERT INTO marketing_demo_enquiries
-            (school_name, contact_name, designation, phone, email, school_type, student_strength, requirements, ip_hash)
+            (reference_code, school_name, contact_name, designation, phone, email, school_type, student_strength, requirements, ip_hash)
          VALUES
-            (:school_name, :contact_name, :designation, :phone, :email, :school_type, :student_strength, :requirements, :ip_hash)'
+            (:reference_code, :school_name, :contact_name, :designation, :phone, :email, :school_type, :student_strength, :requirements, :ip_hash)'
     );
     $stmt->execute([
+        'reference_code' => $referenceCode,
         'school_name' => $school,
         'contact_name' => $name,
         'designation' => $designation,
@@ -129,8 +133,8 @@ try {
 
     respond(201, [
         'success' => true,
-        'message' => 'Thank you! Your request has been received. Our team will contact you within 24 hours.',
-        'reference' => (int)$pdo->lastInsertId(),
+        'message' => 'Your request has been received.',
+        'reference' => $referenceCode,
     ]);
 } catch (Throwable $e) {
     error_log('CampusToday demo enquiry save failed: ' . $e->getMessage());
