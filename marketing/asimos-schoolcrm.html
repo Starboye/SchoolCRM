@@ -1028,14 +1028,14 @@
               <a href="tel:+919585573341" class="btn btn-outline-light">Call +91 95855 73341</a>
             </div>
             <div class="direct-contact">
-              <div><strong>Email:</strong> <a href="mailto:meetprasadviswa@gmail.com">meetprasadviswa@gmail.com</a></div>
+              <div><strong>Email:</strong> <a href="mailto:asimos.webtech@gmail.com">asimos.webtech@gmail.com</a></div>
               <div><strong>Existing School Login:</strong> <a href="https://app.campustoday.in/" target="_blank" rel="noopener">app.campustoday.in</a></div>
             </div>
           </div>
 
           <div class="demo-form-card">
             <h3>Book Your School Walkthrough</h3>
-            <form id="demoForm" novalidate>
+            <form id="demoForm" action="/api/demo-enquiry.php" method="post" novalidate>
               <div class="sr-only" aria-hidden="true">
                 <label for="website">Leave empty</label>
                 <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
@@ -1141,7 +1141,7 @@
         <div>
           <h4>Contact &amp; Legal</h4>
           <ul class="footer-links">
-            <li><a href="mailto:meetprasadviswa@gmail.com">meetprasadviswa@gmail.com</a></li>
+            <li><a href="mailto:asimos.webtech@gmail.com">asimos.webtech@gmail.com</a></li>
             <li><a href="tel:+919585573341">+91 95855 73341</a></li>
             <li><button type="button" data-legal="privacy">Privacy Policy</button></li>
             <li><button type="button" data-legal="terms">Terms &amp; Conditions</button></li>
@@ -1351,7 +1351,7 @@
       var legalBody = document.getElementById('legalBody');
       var legalClose = document.getElementById('legalClose');
       var legalContent = {
-        privacy: { title: 'Privacy Policy', html: '<p>CampusToday uses demo enquiry details solely to reply to your school\'s demonstration and quotation request.</p><p>We never sell or share your contact details. Reach out to <a href="mailto:meetprasadviswa@gmail.com">meetprasadviswa@gmail.com</a> anytime.</p>' },
+        privacy: { title: 'Privacy Policy', html: '<p>CampusToday uses demo enquiry details solely to reply to your school\'s demonstration and quotation request.</p><p>We never sell or share your contact details. Reach out to <a href="mailto:asimos.webtech@gmail.com">asimos.webtech@gmail.com</a> anytime.</p>' },
         terms: { title: 'Terms & Conditions', html: '<p>This website introduces the CampusToday school portal (campustoday.in and app.campustoday.in).</p><p>School onboarding, plan scope, and service terms are finalized in your school\'s quotation and agreement.</p>' }
       };
       document.querySelectorAll('[data-legal]').forEach(function (btn) {
@@ -1379,39 +1379,45 @@
         }
       });
 
-      // Demo Form
+      // Demo Form: submit to the server and persist the enquiry in MySQL.
       var form = document.getElementById('demoForm');
       var statusEl = document.getElementById('formStatus');
+      var submitBtn = form.querySelector('button[type="submit"]');
       var loadedAt = Date.now();
-      function clearErrors() { form.querySelectorAll('.field-error').forEach(function (el) { el.textContent = ''; }); }
-      function setError(id, msg) { var el = document.getElementById('err-' + id); if (el) el.textContent = msg; }
 
-      form.addEventListener('submit', function (e) {
+      function clearErrors() {
+        form.querySelectorAll('.field-error').forEach(function (el) { el.textContent = ''; });
+      }
+      function setError(id, msg) {
+        var el = document.getElementById('err-' + id);
+        if (el) el.textContent = msg;
+      }
+
+      form.addEventListener('submit', async function (e) {
         e.preventDefault();
         clearErrors();
         statusEl.className = 'form-status';
-        statusEl.innerHTML = '';
+        statusEl.textContent = '';
 
-        if (form.website.value.trim() !== '' || (Date.now() - loadedAt) < 1500) {
+        if (form.elements.website.value.trim() !== '' || (Date.now() - loadedAt) < 1500) {
           statusEl.className = 'form-status error show';
           statusEl.textContent = 'Please try submitting again.';
           return;
         }
 
-        var school = form.schoolName.value.trim();
-        var name = form.contactName.value.trim();
-        var desig = form.designation.value.trim();
-        var phone = form.phone.value.trim();
-        var email = form.email.value.trim();
-        var type = form.schoolType.value.trim();
-        var strength = form.studentStrength.value.trim();
-        var reqs = form.requirements.value.trim();
+        var school = form.elements.schoolName.value.trim();
+        var name = form.elements.contactName.value.trim();
+        var desig = form.elements.designation.value.trim();
+        var phone = form.elements.phone.value.trim();
+        var email = form.elements.email.value.trim();
+        var type = form.elements.schoolType.value.trim();
+        var strength = form.elements.studentStrength.value.trim();
 
         var valid = true;
         if (school.length < 2) { setError('schoolName', 'Enter your school name.'); valid = false; }
         if (name.length < 2) { setError('contactName', 'Enter your name.'); valid = false; }
         if (!desig) { setError('designation', 'Select your role.'); valid = false; }
-        if (!/^[+\d\s()-]{8,18}$/.test(phone)) { setError('phone', 'Enter a valid phone number.'); valid = false; }
+        if (!/^[+\d\s()-]{8,30}$/.test(phone)) { setError('phone', 'Enter a valid phone number.'); valid = false; }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('email', 'Enter a valid email.'); valid = false; }
         if (!type) { setError('schoolType', 'Select school board.'); valid = false; }
         if (!strength) { setError('studentStrength', 'Select student count.'); valid = false; }
@@ -1422,34 +1428,32 @@
           return;
         }
 
-        var summary = [
-          'CampusToday Demo Request',
-          'School: ' + school,
-          'Contact: ' + name + ' (' + desig + ')',
-          'Phone: ' + phone,
-          'Email: ' + email,
-          'Board: ' + type,
-          'Students: ' + strength,
-          'Notes: ' + (reqs || 'None')
-        ].join('\n');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving your request...';
 
-        var mailto = 'mailto:meetprasadviswa@gmail.com?subject=' +
-          encodeURIComponent('CampusToday Demo Request — ' + school) +
-          '&body=' + encodeURIComponent(summary);
-
-        statusEl.className = 'form-status notice show';
-        statusEl.innerHTML =
-          '<strong>Your enquiry is ready to send.</strong> Please select "Send via Email" below to submit your request to our team, or copy the summary and contact us at +91 95855 73341.' +
-          '<div class="status-actions">' +
-          '<a class="btn btn-primary btn-sm" href="' + mailto + '">Send via Email</a>' +
-          '<button type="button" class="btn btn-ghost btn-sm" id="copyBtn">Copy Details</button>' +
-          '</div>';
-
-        var copyBtn = document.getElementById('copyBtn');
-        if (copyBtn && navigator.clipboard) {
-          copyBtn.addEventListener('click', function () {
-            navigator.clipboard.writeText(summary).then(function () { copyBtn.textContent = 'Copied!'; });
+        try {
+          var response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { 'Accept': 'application/json' },
+            credentials: 'same-origin'
           });
+          var result = await response.json();
+
+          if (!response.ok || !result.success) {
+            throw new Error(result.message || 'We could not save your request. Please try again.');
+          }
+
+          statusEl.className = 'form-status notice show';
+          statusEl.textContent = result.message + (result.reference ? ' Reference: CT-' + result.reference : '');
+          form.reset();
+          loadedAt = Date.now();
+        } catch (error) {
+          statusEl.className = 'form-status error show';
+          statusEl.textContent = error.message || 'We could not submit your request right now. Please try again later.';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Request Demo';
         }
       });
     })();
