@@ -1,755 +1,1419 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CampusToday — unified school management portal for school owners, principals, and administrative officers. Attendance, fees, marks, timetables, and more.">
-  <title>CampusToday — Run Your Entire School From One Portal</title>
+  <title>CampusToday — School Management Platform</title>
+  <meta name="description" content="Run your entire school from one connected platform. CampusToday unifies student records, attendance, homework, marks, report cards, fees, timetables, and administrative approvals.">
+  <link rel="canonical" href="https://campustoday.in/">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/campustoday/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/campustoday/icon-512.png">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://campustoday.in/">
+  <meta property="og:title" content="CampusToday — Run Your Entire School From One Connected Platform">
+  <meta property="og:description" content="Centralized academic and administrative operations for school owners, principals, administrators, teachers, and students.">
+  <meta property="og:image" content="https://campustoday.in/screenshots/08-admin-dashboard.png">
+
   <style>
     :root {
-      --navy: #012970;
-      --blue: #4154f1;
-      --blue-light: #f6f9ff;
-      --text: #444;
-      --muted: #6c757d;
-      --border: #e8ecf4;
-      --white: #fff;
-      --shadow: 0 4px 24px rgba(1, 39, 112, 0.08);
-      --radius: 12px;
-      --max: 1200px;
+      --navy-950: #071426;
+      --navy-900: #0b2242;
+      --navy-800: #13325c;
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --blue-50: #eff6ff;
+      --blue-100: #dbeafe;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --warn-border: #fde68a;
+      --error-text: #b91c1c;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(11, 34, 66, 0.08);
+      --shadow-lg: 0 20px 48px rgba(11, 34, 66, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --max-w: 1200px;
     }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; font-size: 16px; }
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      color: var(--text);
-      line-height: 1.6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--slate-700);
       background: var(--white);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
     }
     img { max-width: 100%; height: auto; display: block; }
-    a { color: var(--blue); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .container { width: min(100% - 2rem, var(--max)); margin-inline: auto; }
+    a { color: var(--blue-600); text-decoration: none; }
+    a:hover { color: var(--blue-700); }
+    button { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--blue-600); outline-offset: 2px; }
 
-    /* Nav */
-    .nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      transition: box-shadow 0.3s;
+    .container { width: min(100% - 2rem, var(--max-w)); margin-inline: auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
-    .nav.scrolled { box-shadow: var(--shadow); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.72rem 1.35rem; border-radius: var(--radius-sm);
+      font-weight: 600; font-size: 0.9375rem; line-height: 1.2;
+      border: 1px solid transparent; cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--blue-600); color: var(--white);
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover { background: var(--blue-700); color: var(--white); box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3); }
+    .btn-secondary {
+      background: var(--white); color: var(--navy-900); border-color: var(--slate-200);
+    }
+    .btn-secondary:hover { background: var(--slate-50); border-color: var(--slate-500); color: var(--navy-900); }
+    .btn-outline-light {
+      background: transparent; color: var(--white); border-color: rgba(255, 255, 255, 0.35);
+    }
+    .btn-outline-light:hover { background: rgba(255, 255, 255, 0.1); color: var(--white); border-color: var(--white); }
+    .btn-white { background: var(--white); color: var(--navy-900); }
+    .btn-white:hover { background: var(--slate-100); color: var(--navy-950); }
+    .btn-sm { padding: 0.52rem 0.95rem; font-size: 0.875rem; }
+
+    /* Sticky Navbar */
+    .nav {
+      position: sticky; top: 0; z-index: 1000;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--slate-200);
+      transition: box-shadow 0.2s ease;
+    }
+    .nav.scrolled { box-shadow: var(--shadow-sm); }
     .nav-inner {
       display: flex; align-items: center; justify-content: space-between;
-      height: 64px; gap: 1rem;
+      height: 70px; gap: 1rem;
     }
-    .brand {
-      display: flex; align-items: center; gap: 0.6rem;
-      font-weight: 700; font-size: 1.1rem; color: var(--navy);
-      text-decoration: none;
+    .brand { display: inline-flex; align-items: center; flex-shrink: 0; }
+    .brand img { height: 38px; width: auto; object-fit: contain; }
+    .nav-menu {
+      display: flex; align-items: center; gap: 1.5rem;
     }
-    .brand:hover { text-decoration: none; }
-    .brand img {
-      height: 40px;
-      width: auto;
-      object-fit: contain;
-      display: block;
+    .nav-links {
+      display: flex; align-items: center; gap: 1.35rem; list-style: none;
     }
-    .nav-links { display: flex; align-items: center; gap: 1.5rem; list-style: none; }
-    .nav-links a { color: var(--navy); font-size: 0.9rem; font-weight: 500; text-decoration: none; }
-    .nav-links a:hover { color: var(--blue); }
+    .nav-links a {
+      color: var(--slate-700); font-size: 0.9rem; font-weight: 500;
+      transition: color 0.15s ease; white-space: nowrap;
+    }
+    .nav-links a:hover { color: var(--blue-600); }
+    .nav-actions { display: flex; align-items: center; gap: 0.65rem; flex-shrink: 0; }
     .nav-toggle {
-      display: none; background: none; border: none; cursor: pointer;
-      width: 40px; height: 40px; flex-direction: column; justify-content: center; gap: 5px;
+      display: none; background: none; border: 1px solid var(--slate-200); border-radius: var(--radius-sm);
+      width: 42px; height: 42px; align-items: center; justify-content: center; cursor: pointer;
+      color: var(--navy-900);
     }
-    .nav-toggle span { display: block; height: 2px; background: var(--navy); border-radius: 2px; transition: 0.3s; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
-      padding: 0.65rem 1.4rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem;
-      border: none; cursor: pointer; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s;
+
+    /* Section Defaults */
+    section { padding: 5rem 0; }
+    section.alt { background: var(--slate-50); border-top: 1px solid var(--slate-200); border-bottom: 1px solid var(--slate-200); }
+    .section-head { max-width: 720px; margin: 0 auto 3rem; text-align: center; }
+    .eyebrow {
+      display: inline-block; font-size: 0.78rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--blue-600); background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      padding: 0.28rem 0.75rem; border-radius: 999px; margin-bottom: 0.85rem;
     }
-    .btn:hover { transform: translateY(-1px); text-decoration: none; }
-    .btn-primary { background: var(--blue); color: var(--white); box-shadow: 0 4px 14px rgba(65,84,241,0.35); }
-    .btn-primary:hover { box-shadow: 0 6px 20px rgba(65,84,241,0.45); color: var(--white); }
-    .btn-outline { background: transparent; color: var(--blue); border: 2px solid var(--blue); }
-    .btn-outline:hover { background: var(--blue-light); color: var(--blue); }
-    .btn-white { background: var(--white); color: var(--blue); }
-    .btn-white:hover { color: var(--navy); }
+    .section-head h2 {
+      font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+      color: var(--navy-900); line-height: 1.22; letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+    .section-head p { color: var(--slate-600); font-size: 1.02rem; }
 
     /* Hero */
     .hero {
-      padding: 7rem 0 4rem;
-      background: linear-gradient(135deg, var(--blue-light) 0%, #fff 50%, #eef2ff 100%);
-      overflow: hidden; position: relative;
-    }
-    .hero::before {
-      content: ""; position: absolute; top: -50%; right: -20%; width: 60%; height: 150%;
-      background: radial-gradient(circle, rgba(65,84,241,0.08) 0%, transparent 70%);
-      pointer-events: none;
+      padding: 4.5rem 0 5rem;
+      background: linear-gradient(180deg, var(--blue-50) 0%, var(--white) 65%);
+      border-bottom: 1px solid var(--slate-200);
     }
     .hero-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: 3rem; align-items: center;
     }
     .hero h1 {
-      font-size: clamp(2rem, 4vw, 2.75rem); color: var(--navy);
-      line-height: 1.2; margin-bottom: 1rem;
+      font-size: clamp(2rem, 3.8vw, 2.9rem);
+      color: var(--navy-950); line-height: 1.15; letter-spacing: -0.025em;
+      margin-bottom: 1.15rem;
     }
-    .hero p.lead { font-size: 1.1rem; color: var(--muted); margin-bottom: 1.5rem; max-width: 520px; }
-    .hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; }
-    .trust-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .chip {
-      background: var(--white); border: 1px solid var(--border); border-radius: 999px;
-      padding: 0.35rem 0.85rem; font-size: 0.8rem; color: var(--navy); font-weight: 500;
+    .hero-lead {
+      font-size: 1.08rem; color: var(--slate-600); margin-bottom: 1.75rem; max-width: 560px;
     }
-    .hero-shot {
-      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
-      border: 1px solid var(--border); cursor: pointer;
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 1.5rem; }
+    .hero-trust {
+      font-size: 0.88rem; color: var(--slate-500);
+      padding-top: 1rem; border-top: 1px solid var(--slate-200); max-width: 540px;
     }
-    .hero-shot img { width: 100%; }
+    .hero-visual { position: relative; }
+    .browser-frame {
+      background: var(--white); border-radius: var(--radius-md);
+      border: 1px solid var(--slate-200); box-shadow: var(--shadow-lg);
+      overflow: hidden; cursor: zoom-in;
+    }
+    .browser-bar {
+      display: flex; align-items: center; gap: 0.45rem;
+      padding: 0.65rem 0.9rem; background: var(--slate-100); border-bottom: 1px solid var(--slate-200);
+    }
+    .browser-dot { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; }
+    .browser-url {
+      margin-left: 0.5rem; font-size: 0.75rem; color: var(--slate-500);
+      background: var(--white); padding: 0.15rem 0.65rem; border-radius: 4px;
+      border: 1px solid var(--slate-200);
+    }
+    .browser-frame img { width: 100%; height: auto; }
+    .hero-mobile-preview {
+      position: absolute; right: -12px; bottom: -20px; width: 32%; min-width: 140px; max-width: 190px;
+      background: var(--navy-950); border-radius: 14px; padding: 6px;
+      box-shadow: var(--shadow-lg); border: 1px solid rgba(255, 255, 255, 0.18);
+      cursor: zoom-in;
+    }
+    .hero-mobile-preview img { border-radius: 9px; width: 100%; height: auto; }
 
-    /* Sections */
-    section { padding: 4.5rem 0; }
-    section.alt { background: #f8fafc; }
-    .section-head { text-align: center; margin-bottom: 2.5rem; }
-    .section-head h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); color: var(--navy); margin-bottom: 0.5rem; }
-    .section-head p { color: var(--muted); max-width: 640px; margin-inline: auto; }
-
-    /* Audience */
-    .audience-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-    .audience-card {
-      background: var(--white); border-radius: var(--radius); padding: 1.75rem;
-      border: 1px solid var(--border); box-shadow: var(--shadow); transition: transform 0.2s;
+    /* Problems */
+    .problems-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;
     }
-    .audience-card:hover { transform: translateY(-4px); }
-    .audience-icon {
-      width: 48px; height: 48px; border-radius: 10px; background: var(--blue-light);
+    .problem-card {
+      background: var(--white); border: 1px solid var(--slate-200); border-radius: var(--radius-md);
+      padding: 1.4rem; display: flex; gap: 0.9rem; align-items: flex-start;
+      box-shadow: var(--shadow-sm);
+    }
+    .problem-num {
+      flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px;
+      background: var(--blue-50); color: var(--blue-600);
+      font-weight: 700; font-size: 0.85rem;
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.4rem; margin-bottom: 1rem;
     }
-    .audience-card h3 { color: var(--navy); font-size: 1.1rem; margin-bottom: 0.5rem; }
-    .audience-card p { font-size: 0.92rem; color: var(--muted); }
+    .problem-card h3 { font-size: 0.98rem; color: var(--navy-900); margin-bottom: 0.3rem; line-height: 1.35; }
+    .problem-card p { font-size: 0.88rem; color: var(--slate-600); }
 
-    /* Screenshots */
-    .shot-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1.5rem; }
-    .shot-tab {
-      padding: 0.45rem 1rem; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--white); cursor: pointer; font-size: 0.85rem; font-weight: 500; color: var(--navy);
-      transition: 0.2s;
+    /* Solutions */
+    .solutions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+    .solution-card {
+      background: var(--white); border: 1px solid var(--slate-200); border-radius: var(--radius-md);
+      padding: 2rem; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 1rem;
     }
-    .shot-tab.active, .shot-tab:hover { background: var(--blue); color: var(--white); border-color: var(--blue); }
-    .shot-viewer {
-      border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border);
-      box-shadow: var(--shadow); cursor: zoom-in; max-width: 960px; margin-inline: auto;
+    .solution-head { display: flex; align-items: center; gap: 0.85rem; }
+    .icon-box {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--blue-50); color: var(--blue-600);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .shot-viewer img { width: 100%; }
-    .shot-caption { text-align: center; margin-top: 0.75rem; font-size: 0.9rem; color: var(--muted); }
-    .shot-scroll {
-      display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 0.5rem; scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
+    .solution-card h3 { font-size: 1.2rem; color: var(--navy-900); }
+    .solution-card p.lead { font-size: 0.93rem; color: var(--slate-600); }
+    .check-list { list-style: none; display: grid; gap: 0.45rem; }
+    .check-list li {
+      position: relative; padding-left: 1.45rem; font-size: 0.9rem; color: var(--slate-700);
     }
-    .shot-thumb {
-      flex: 0 0 200px; scroll-snap-align: start; border-radius: 8px; overflow: hidden;
-      border: 2px solid transparent; cursor: pointer; transition: 0.2s;
-    }
-    .shot-thumb.active { border-color: var(--blue); }
-    .shot-thumb img { width: 100%; height: 120px; object-fit: cover; object-position: top; }
-
-    /* Portal features */
-    .portal-block {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center;
-      margin-bottom: 3.5rem;
-    }
-    .portal-block.reverse { direction: rtl; }
-    .portal-block.reverse > * { direction: ltr; }
-    .portal-label {
-      display: inline-block; background: var(--blue-light); color: var(--blue);
-      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-      padding: 0.3rem 0.75rem; border-radius: 999px; margin-bottom: 0.75rem;
-    }
-    .portal-block h3 { font-size: 1.5rem; color: var(--navy); margin-bottom: 0.75rem; }
-    .portal-block p.desc { color: var(--muted); margin-bottom: 1rem; font-size: 0.95rem; }
-    .feature-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1rem; }
-    .feature-list li {
-      font-size: 0.88rem; padding-left: 1.4rem; position: relative;
-    }
-    .feature-list li::before {
-      content: "✓"; position: absolute; left: 0; color: var(--blue); font-weight: 700;
-    }
-    .portal-img {
-      border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border);
-      box-shadow: var(--shadow); cursor: pointer;
+    .check-list li::before {
+      content: ""; position: absolute; left: 0; top: 0.48rem;
+      width: 7px; height: 7px; border-radius: 50%; background: var(--blue-600);
     }
 
-    /* Plans */
-    .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; align-items: start; }
+    /* Leadership Benefits */
+    .benefits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+    .benefit-panel {
+      background: var(--white); border: 1px solid var(--slate-200); border-radius: var(--radius-md);
+      padding: 1.85rem; box-shadow: var(--shadow-sm);
+    }
+    .benefit-role {
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--blue-600); margin-bottom: 0.35rem;
+    }
+    .benefit-panel h3 { font-size: 1.18rem; color: var(--navy-900); margin-bottom: 0.65rem; }
+    .benefit-panel p { font-size: 0.91rem; color: var(--slate-600); margin-bottom: 1rem; }
+
+    /* Walkthrough */
+    .walkthrough-wrap {
+      display: grid; grid-template-columns: 320px 1fr; gap: 2rem; align-items: start;
+    }
+    .walkthrough-nav {
+      display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .wt-step {
+      text-align: left; background: var(--white); border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm); padding: 0.75rem 0.95rem; cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .wt-step:hover { border-color: var(--blue-600); background: var(--blue-50); }
+    .wt-step.active {
+      border-color: var(--blue-600); background: var(--navy-900); color: var(--white);
+    }
+    .wt-step-num { font-size: 0.72rem; font-weight: 700; opacity: 0.75; display: block; }
+    .wt-step-title { font-size: 0.9rem; font-weight: 600; }
+    .wt-stage {
+      background: var(--white); border: 1px solid var(--slate-200); border-radius: var(--radius-md);
+      padding: 1.5rem; box-shadow: var(--shadow-md);
+    }
+    .wt-image-box {
+      border: 1px solid var(--slate-200); border-radius: var(--radius-sm);
+      overflow: hidden; background: var(--slate-100); cursor: zoom-in;
+      aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center;
+    }
+    .wt-image-box img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .wt-details { margin-top: 1.25rem; display: grid; gap: 0.6rem; }
+    .wt-details h3 { font-size: 1.2rem; color: var(--navy-900); }
+    .wt-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.25rem; }
+    .wt-meta-box {
+      background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+    .wt-meta-box strong { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--navy-900); margin-bottom: 0.25rem; }
+    .wt-meta-box p { font-size: 0.88rem; color: var(--slate-600); }
+
+    /* Portals */
+    .portals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .portal-card {
+      background: var(--white); border: 1px solid var(--slate-200); border-radius: var(--radius-md);
+      padding: 2rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
+    }
+    .portal-badge {
+      align-self: flex-start; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 0.25rem 0.7rem; border-radius: 999px;
+      background: var(--blue-50); color: var(--blue-600); margin-bottom: 0.9rem;
+    }
+    .portal-card h3 { font-size: 1.25rem; color: var(--navy-900); margin-bottom: 0.5rem; }
+    .portal-card p { font-size: 0.9rem; color: var(--slate-600); margin-bottom: 1.15rem; }
+    .portal-card .check-list { margin-top: auto; }
+
+    /* How it works */
+    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+    .step-card {
+      background: var(--white); border: 1px solid var(--slate-200); border-radius: var(--radius-md);
+      padding: 1.5rem; position: relative;
+    }
+    .step-number {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--navy-900); color: var(--white);
+      font-weight: 700; font-size: 0.95rem;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;
+    }
+    .step-card h3 { font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.45rem; }
+    .step-card p { font-size: 0.89rem; color: var(--slate-600); }
+
+    /* Security */
+    .security-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    .security-card {
+      background: var(--white); border: 1px solid var(--slate-200); border-radius: var(--radius-md);
+      padding: 1.5rem;
+    }
+    .security-card h3 { font-size: 1.02rem; color: var(--navy-900); margin-bottom: 0.4rem; }
+    .security-card p { font-size: 0.88rem; color: var(--slate-600); }
+
+    /* Pricing */
+    .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; align-items: stretch; }
     .plan-card {
-      background: var(--white); border-radius: var(--radius); border: 1px solid var(--border);
-      padding: 2rem 1.5rem; position: relative; transition: transform 0.2s;
+      background: var(--white); border: 1px solid var(--slate-200); border-radius: var(--radius-md);
+      padding: 2rem 1.65rem; display: flex; flex-direction: column; position: relative;
+      box-shadow: var(--shadow-sm);
     }
-    .plan-card:hover { transform: translateY(-4px); }
-    .plan-card.featured {
-      border-color: var(--blue); box-shadow: 0 8px 32px rgba(65,84,241,0.18);
-      transform: scale(1.03);
+    .plan-card.recommended {
+      border: 2px solid var(--blue-600); box-shadow: var(--shadow-md);
     }
-    .plan-card.featured:hover { transform: scale(1.03) translateY(-4px); }
-    .plan-badge {
-      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-      background: var(--blue); color: var(--white); font-size: 0.72rem; font-weight: 700;
-      padding: 0.25rem 0.85rem; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em;
+    .plan-pill {
+      position: absolute; top: -12px; left: 1.65rem;
+      background: var(--blue-600); color: var(--white); font-size: 0.74rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em; padding: 0.25rem 0.75rem; border-radius: 999px;
     }
-    .plan-card h3 { font-size: 1.4rem; color: var(--navy); margin-bottom: 0.25rem; }
-    .plan-card .plan-tag { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.25rem; }
-    .plan-features { list-style: none; margin-bottom: 1.5rem; }
-    .plan-features li {
-      font-size: 0.88rem; padding: 0.35rem 0; border-bottom: 1px solid #f0f2f8;
-      display: flex; align-items: flex-start; gap: 0.5rem;
+    .plan-card h3 { font-size: 1.35rem; color: var(--navy-900); margin-bottom: 0.35rem; }
+    .plan-sub { font-size: 0.9rem; color: var(--slate-600); margin-bottom: 1.15rem; }
+    .plan-quote-note {
+      font-size: 0.86rem; font-weight: 600; color: var(--navy-900);
+      background: var(--slate-50); border: 1px solid var(--slate-200);
+      padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem;
     }
-    .plan-features .check { color: var(--blue); font-weight: 700; flex-shrink: 0; }
-    .plan-features .dash { color: #ccc; flex-shrink: 0; }
-
-    /* Comparison table */
-    .compare-wrap { overflow-x: auto; margin-top: 3rem; border-radius: var(--radius); border: 1px solid var(--border); }
-    .compare-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 640px; }
-    .compare-table th, .compare-table td { padding: 0.75rem 1rem; text-align: center; border-bottom: 1px solid var(--border); }
-    .compare-table th { background: var(--navy); color: var(--white); font-weight: 600; }
+    .plan-card .check-list { margin-bottom: 1.5rem; flex: 1; }
+    .compare-wrap {
+      margin-top: 2.75rem; overflow-x: auto; background: var(--white);
+      border: 1px solid var(--slate-200); border-radius: var(--radius-md);
+    }
+    .compare-table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 0.9rem; }
+    .compare-table th, .compare-table td {
+      padding: 0.85rem 1rem; border-bottom: 1px solid var(--slate-200); text-align: center;
+    }
+    .compare-table th { background: var(--navy-900); color: var(--white); font-weight: 600; }
     .compare-table th:first-child, .compare-table td:first-child { text-align: left; }
-    .compare-table tr:nth-child(even) td { background: #f8fafc; }
-    .compare-table .yes { color: var(--blue); font-weight: 700; }
-    .compare-table .no { color: #ccc; }
+    .compare-table tbody tr:nth-child(even) td { background: var(--slate-50); }
+    .compare-yes { color: var(--blue-600); font-weight: 700; }
+    .compare-no { color: var(--slate-500); }
+    .quote-process {
+      margin-top: 1.5rem; text-align: center; font-size: 0.92rem; color: var(--slate-600);
+    }
 
-    /* Benefits */
-    .benefits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-    .benefit-card {
-      background: var(--white); border-radius: var(--radius); padding: 1.5rem;
-      border: 1px solid var(--border); text-align: center;
+    /* FAQ */
+    .faq-list { max-width: 860px; margin-inline: auto; display: grid; gap: 0.75rem; }
+    .faq-item {
+      background: var(--white); border: 1px solid var(--slate-200); border-radius: var(--radius-sm);
+      overflow: hidden;
     }
-    .benefit-card .icon { font-size: 2rem; margin-bottom: 0.75rem; }
-    .benefit-card h4 { color: var(--navy); margin-bottom: 0.4rem; font-size: 1rem; }
-    .benefit-card p { font-size: 0.88rem; color: var(--muted); }
+    .faq-btn {
+      width: 100%; text-align: left; background: none; border: none;
+      padding: 1.1rem 1.25rem; font-size: 0.98rem; font-weight: 600; color: var(--navy-900);
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem; cursor: pointer;
+    }
+    .faq-btn:hover { background: var(--slate-50); }
+    .faq-icon { font-size: 1.2rem; color: var(--blue-600); flex-shrink: 0; transition: transform 0.2s ease; }
+    .faq-btn[aria-expanded="true"] .faq-icon { transform: rotate(45deg); }
+    .faq-panel {
+      padding: 0 1.25rem 1.15rem; font-size: 0.92rem; color: var(--slate-600); display: none;
+    }
+    .faq-panel.open { display: block; }
 
-    /* Demo CTA */
-    .demo-cta {
-      background: linear-gradient(135deg, var(--navy) 0%, #1a3a8f 100%);
-      color: var(--white); border-radius: var(--radius); padding: 3rem 2rem; text-align: center;
+    /* Conversion / Demo Form */
+    .conversion-box {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 100%);
+      color: var(--white); border-radius: var(--radius-lg); padding: 3rem;
+      display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 2.5rem; align-items: start;
+      box-shadow: var(--shadow-lg);
     }
-    .demo-cta h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 0.75rem; }
-    .demo-cta p { opacity: 0.9; margin-bottom: 1.5rem; max-width: 560px; margin-inline: auto; }
-    .demo-creds {
-      background: rgba(255,255,255,0.1); border-radius: 8px; padding: 1rem 1.5rem;
-      display: inline-block; font-size: 0.85rem; margin-bottom: 1.5rem; text-align: left;
+    .conversion-copy h2 {
+      font-size: clamp(1.65rem, 2.8vw, 2.2rem); line-height: 1.2; margin-bottom: 0.9rem;
     }
-    .demo-creds code { background: rgba(0,0,0,0.2); padding: 0.15rem 0.4rem; border-radius: 4px; }
-
-    /* Contact */
-    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
-    .contact-card {
-      background: var(--white); border-radius: var(--radius); padding: 2rem;
-      border: 1px solid var(--border); box-shadow: var(--shadow);
+    .conversion-copy p { color: rgba(255, 255, 255, 0.85); margin-bottom: 1.5rem; font-size: 1rem; }
+    .conversion-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.75rem; }
+    .direct-contact {
+      border-top: 1px solid rgba(255, 255, 255, 0.16); padding-top: 1.25rem;
+      display: grid; gap: 0.65rem; font-size: 0.92rem; color: rgba(255, 255, 255, 0.88);
     }
-    .contact-item { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
-    .contact-item:last-child { margin-bottom: 0; }
-    .contact-icon {
-      width: 44px; height: 44px; border-radius: 10px; background: var(--blue-light);
-      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+    .direct-contact a { color: var(--white); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+    .demo-form-card {
+      background: var(--white); color: var(--slate-700);
+      border-radius: var(--radius-md); padding: 1.75rem;
     }
-    .contact-item strong { display: block; color: var(--navy); font-size: 0.85rem; }
-    .contact-item a { font-size: 1.05rem; font-weight: 600; }
+    .demo-form-card h3 { font-size: 1.15rem; color: var(--navy-900); margin-bottom: 1rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--navy-900); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 0.62rem 0.75rem; border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm); font-family: inherit; font-size: 0.9rem; color: var(--slate-900);
+      background: var(--white);
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .field-error { font-size: 0.78rem; color: var(--error-text); min-height: 1em; }
+    .form-status {
+      margin-top: 0.9rem; padding: 0.85rem 1rem; border-radius: var(--radius-sm);
+      font-size: 0.86rem; display: none;
+    }
+    .form-status.show { display: block; }
+    .form-status.notice {
+      background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border);
+    }
+    .form-status.error {
+      background: #fef2f2; color: var(--error-text); border: 1px solid #fecaca;
+    }
+    .status-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.65rem; }
 
     /* Footer */
     footer {
-      background: var(--navy); color: rgba(255,255,255,0.75);
-      padding: 2rem 0; text-align: center; font-size: 0.85rem;
+      background: var(--navy-950); color: rgba(255, 255, 255, 0.78);
+      padding: 4rem 0 2rem; font-size: 0.9rem;
     }
-    footer a { color: rgba(255,255,255,0.9); }
+    .footer-grid {
+      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr; gap: 2rem;
+      padding-bottom: 2.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .footer-brand img { height: 34px; width: auto; margin-bottom: 0.85rem; background: var(--white); padding: 4px 8px; border-radius: 6px; }
+    .footer-brand p { font-size: 0.88rem; color: rgba(255, 255, 255, 0.7); max-width: 320px; }
+    footer h4 { color: var(--white); font-size: 0.92rem; margin-bottom: 0.85rem; }
+    .footer-links { list-style: none; display: grid; gap: 0.45rem; }
+    .footer-links a, .footer-links button {
+      color: rgba(255, 255, 255, 0.75); font-size: 0.88rem; background: none; border: none;
+      padding: 0; cursor: pointer; text-align: left;
+    }
+    .footer-links a:hover, .footer-links button:hover { color: var(--white); text-decoration: underline; }
+    .footer-bottom {
+      padding-top: 1.5rem; display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 1rem; font-size: 0.83rem; color: rgba(255, 255, 255, 0.65);
+    }
 
-    /* Lightbox */
-    .lightbox {
+    /* Lightbox & Legal Modal */
+    .modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 2000;
-      background: rgba(0,0,0,0.85); align-items: center; justify-content: center; padding: 2rem;
+      background: rgba(7, 20, 38, 0.84); align-items: center; justify-content: center; padding: 1.5rem;
     }
-    .lightbox.open { display: flex; }
-    .lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); }
-    .lightbox-close {
-      position: absolute; top: 1rem; right: 1.5rem; background: none; border: none;
-      color: var(--white); font-size: 2rem; cursor: pointer; line-height: 1;
+    .modal-backdrop.open { display: flex; }
+    .lightbox-img {
+      max-width: 94vw; max-height: 88vh; border-radius: var(--radius-sm);
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
     }
-
-    /* Animations */
-    .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
-    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    .modal-close {
+      position: absolute; top: 1rem; right: 1.25rem;
+      background: rgba(255, 255, 255, 0.14); color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%;
+      width: 40px; height: 40px; font-size: 1.4rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .legal-dialog {
+      background: var(--white); color: var(--slate-700); border-radius: var(--radius-md);
+      max-width: 640px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 2rem; position: relative;
+    }
+    .legal-dialog h3 { color: var(--navy-900); margin-bottom: 0.75rem; }
+    .legal-dialog p { font-size: 0.92rem; margin-bottom: 0.75rem; }
 
     /* Responsive */
-    @media (max-width: 991px) {
-      .hero-grid, .portal-block, .contact-grid { grid-template-columns: 1fr; }
-      .portal-block.reverse { direction: ltr; }
-      .audience-grid, .plans-grid, .benefits-grid { grid-template-columns: 1fr; }
-      .plan-card.featured { transform: none; }
-      .feature-list { grid-template-columns: 1fr; }
-      .nav-links { display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--white); flex-direction: column; padding: 1rem; border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
-      .nav-links.open { display: flex; }
-      .nav-toggle { display: flex; }
-      .hero { padding-top: 5.5rem; }
-      .hero-shot { order: -1; }
+    @media (max-width: 1024px) {
+      .hero-grid, .walkthrough-wrap, .conversion-box { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .portals-grid, .plans-grid, .security-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .hero-mobile-preview { right: 8px; bottom: -14px; }
+      .nav-toggle { display: inline-flex; }
+      .nav-menu {
+        display: none; position: absolute; top: 70px; left: 0; right: 0;
+        background: var(--white); border-bottom: 1px solid var(--slate-200);
+        flex-direction: column; align-items: stretch; padding: 1.25rem; gap: 1rem;
+        box-shadow: var(--shadow-md);
+      }
+      .nav-menu.open { display: flex; }
+      .nav-links { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+      .nav-actions { flex-direction: column; align-items: stretch; }
+    }
+    @media (max-width: 820px) {
+      .solutions-grid, .benefits-grid, .wt-meta, .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      section { padding: 3.5rem 0; }
+      .hero { padding: 3rem 0 3.75rem; }
+      .steps-grid, .footer-grid { grid-template-columns: 1fr; }
+      .conversion-box { padding: 1.75rem 1.25rem; }
+      .hero-mobile-preview { display: none; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Navigation -->
-  <nav class="nav" id="nav">
+  <!-- Section 1: Sticky Navigation -->
+  <nav class="nav" id="topNav" aria-label="Primary Navigation">
     <div class="container nav-inner">
-      <a href="#" class="brand">
-        <img src="../assets/img/campustoday/header-light.png" alt="CampusToday">
+      <a href="#" class="brand" aria-label="CampusToday Home">
+        <img src="../assets/img/campustoday/header-light.png" alt="CampusToday" width="170" height="38">
       </a>
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
-        <span></span><span></span><span></span>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Toggle navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
       </button>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="#features">Features</a></li>
-        <li><a href="#portals">Portals</a></li>
-        <li><a href="#screenshots">Screenshots</a></li>
-        <li><a href="#plans">Plans</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li><a href="#contact" class="btn btn-primary" style="padding:0.5rem 1rem;font-size:0.85rem;">Request Demo</a></li>
-      </ul>
+
+      <div class="nav-menu" id="navMenu">
+        <ul class="nav-links">
+          <li><a href="#platform">Platform</a></li>
+          <li><a href="#solutions">Solutions</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#contact">About / Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+          <a href="https://app.campustoday.in/" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">Login</a>
+          <a href="#demo-enquiry" class="btn btn-primary btn-sm">Book a Free Demo</a>
+        </div>
+      </div>
     </div>
   </nav>
 
-  <!-- Hero -->
-  <header class="hero">
-    <div class="container hero-grid">
-      <div class="fade-in">
-        <h1>Run Your Entire School From One Secure Portal</h1>
-        <p class="lead">CampusToday brings attendance, fees, marks, timetables, homework, and announcements together — for school owners, principals, teachers, and students.</p>
-        <div class="hero-cta">
-          <a href="#plans" class="btn btn-primary">See Plans</a>
-          <a href="#contact" class="btn btn-outline">Book a Demo</a>
-        </div>
-        <div class="trust-chips">
-          <span class="chip">3 Portals</span>
-          <span class="chip">Role-Based Access</span>
-          <span class="chip">Attendance &amp; Fees</span>
-          <span class="chip">PDF Report Cards</span>
-        </div>
-      </div>
-      <div class="hero-shot fade-in" data-lightbox="screenshots/01-login.png">
-        <img src="../assets/img/campustoday/logo-primary.png" alt="CampusToday school management platform" loading="eager">
-      </div>
-    </div>
-  </header>
-
-  <!-- Audience -->
-  <section>
-    <div class="container">
-      <div class="section-head fade-in">
-        <h2>Built for School Leadership</h2>
-        <p>Whether you own the institution, lead academics, or manage daily operations — CampusToday gives everyone the right tools.</p>
-      </div>
-      <div class="audience-grid">
-        <div class="audience-card fade-in">
-          <div class="audience-icon">🏫</div>
-          <h3>School Owners</h3>
-          <p>Gain full visibility into operations, reduce paperwork, and invest in a single platform that scales with your institution's growth.</p>
-        </div>
-        <div class="audience-card fade-in">
-          <div class="audience-icon">📋</div>
-          <h3>Principals</h3>
-          <p>Oversee academics with confidence — approve timetables, monitor attendance trends, review marks, and keep parents informed.</p>
-        </div>
-        <div class="audience-card fade-in">
-          <div class="audience-icon">⚙️</div>
-          <h3>Administrative Officers</h3>
-          <p>Manage fees, bulk data operations, notifications, and data quality — all from a structured admin console with role-based controls.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Screenshots -->
-  <section class="alt" id="screenshots">
-    <div class="container">
-      <div class="section-head fade-in">
-        <h2>See It in Action</h2>
-        <p>Real screens from the CampusToday demo — student, teacher, and admin portals.</p>
-      </div>
-      <div class="shot-tabs fade-in" id="shotTabs"></div>
-      <div class="shot-viewer fade-in" id="shotViewer" data-lightbox="">
-        <img id="shotMain" src="screenshots/01-login.png" alt="Product screenshot" loading="lazy">
-      </div>
-      <p class="shot-caption" id="shotCaption">Login — unified access for students, teachers, and administrators</p>
-      <div class="shot-scroll fade-in" id="shotScroll" style="margin-top:1.5rem;"></div>
-    </div>
-  </section>
-
-  <!-- Portal Features -->
-  <section id="portals">
-    <div class="container">
-      <div class="section-head fade-in">
-        <h2 id="features">Powerful Portals for Every Role</h2>
-        <p>Separate, purpose-built interfaces for administration, teaching staff, and students — all connected to one database.</p>
-      </div>
-
-      <div class="portal-block fade-in">
+  <main>
+    <!-- Section 2: Hero -->
+    <header class="hero">
+      <div class="container hero-grid">
         <div>
-          <span class="portal-label">Administration</span>
-          <h3>Complete School Management Console</h3>
-          <p class="desc">18 modules covering every administrative need — from student enrollment to security audits.</p>
-          <ul class="feature-list">
-            <li>Dashboard overview</li>
-            <li>Student management</li>
-            <li>Teacher management</li>
-            <li>Attendance records</li>
-            <li>Homework oversight</li>
-            <li>Marks &amp; report cards</li>
-            <li>Fee structure &amp; payments</li>
-            <li>RBAC permissions</li>
-            <li>Approval workflows</li>
-            <li>Bulk operations</li>
-            <li>Timetable planner</li>
-            <li>Attendance governance</li>
-            <li>Exam lifecycle</li>
-            <li>Notification center</li>
-            <li>Analytics dashboard</li>
-            <li>Security &amp; login audit</li>
-            <li>Data quality checks</li>
-            <li>Delegation management</li>
-          </ul>
-        </div>
-        <div class="portal-img" data-lightbox="screenshots/08-admin-dashboard.png">
-          <img src="screenshots/08-admin-dashboard.png" alt="Admin dashboard" loading="lazy">
-        </div>
-      </div>
-
-      <div class="portal-block reverse fade-in">
-        <div>
-          <span class="portal-label">Teachers</span>
-          <h3>Tools That Save Classroom Time</h3>
-          <p class="desc">Mark attendance in seconds, assign homework, enter marks, and manage class timetables — scoped to allocated classes only.</p>
-          <ul class="feature-list">
-            <li>Teacher dashboard</li>
-            <li>Attendance (3 sessions)</li>
-            <li>Add homework</li>
-            <li>Send announcements</li>
-            <li>Enter marks</li>
-            <li>Manage marks</li>
-            <li>Student lookup</li>
-            <li>Class timetable editor</li>
-            <li>Exam timetable view</li>
-            <li>Teacher profile</li>
-          </ul>
-        </div>
-        <div class="portal-img" data-lightbox="screenshots/05-teacher-dashboard.png">
-          <img src="screenshots/05-teacher-dashboard.png" alt="Teacher dashboard" loading="lazy">
-        </div>
-      </div>
-
-      <div class="portal-block fade-in">
-        <div>
-          <span class="portal-label">Students &amp; Parents</span>
-          <h3>Transparent Access for Families</h3>
-          <p class="desc">Students and parents view homework, marks, fees, timetables, and announcements — anytime, from any device.</p>
-          <ul class="feature-list">
-            <li>Personal dashboard</li>
-            <li>Fee status (read-only)</li>
-            <li>Approved timetable</li>
-            <li>Report card (web)</li>
-            <li>PDF report card download</li>
-            <li>Daily homework</li>
-            <li>School announcements</li>
-            <li>My profile</li>
-            <li>Change password</li>
-          </ul>
-        </div>
-        <div class="portal-img" data-lightbox="screenshots/02-student-dashboard.png">
-          <img src="screenshots/02-student-dashboard.png" alt="Student dashboard" loading="lazy">
-        </div>
-      </div>
-
-      <div class="portal-block reverse fade-in">
-        <div>
-          <span class="portal-label">Platform</span>
-          <h3>Secure, Unified Foundation</h3>
-          <p class="desc">One login page, three roles, enterprise-grade security — built for Indian schools.</p>
-          <ul class="feature-list">
-            <li>Unified login with role selection</li>
-            <li>Secure password hashing</li>
-            <li>Login audit trail</li>
-            <li>Academic year support</li>
-            <li>Class &amp; section structure</li>
-            <li>Mobile-responsive UI</li>
-            <li>Notification targeting</li>
-            <li>Approval policies</li>
-          </ul>
-        </div>
-        <div class="portal-img" data-lightbox="screenshots/09-admin-fees.png">
-          <img src="screenshots/09-admin-fees.png" alt="Fee management" loading="lazy">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Plans -->
-  <section class="alt" id="plans">
-    <div class="container">
-      <div class="section-head fade-in">
-        <h2>Choose the Right Plan for Your School</h2>
-        <p>Flexible tiers that grow with your institution. Contact us for a tailored quote — no hidden surprises.</p>
-      </div>
-
-      <div class="plans-grid fade-in">
-        <div class="plan-card">
-          <h3>Basic</h3>
-          <p class="plan-tag">Essential digital operations for smaller schools</p>
-          <ul class="plan-features">
-            <li><span class="check">✓</span> Unified login (Student / Teacher / Admin)</li>
-            <li><span class="check">✓</span> Student dashboard, homework &amp; announcements</li>
-            <li><span class="check">✓</span> Teacher attendance &amp; homework</li>
-            <li><span class="check">✓</span> Enter marks &amp; web report cards</li>
-            <li><span class="check">✓</span> Admin student &amp; teacher management</li>
-            <li><span class="check">✓</span> Basic attendance &amp; marks oversight</li>
-            <li><span class="check">✓</span> Profile &amp; password management</li>
-          </ul>
-          <a href="#contact" class="btn btn-outline" style="width:100%;">Contact for Quote</a>
+          <span class="eyebrow">School Management Platform</span>
+          <h1>Run Your Entire School From One Connected Platform.</h1>
+          <p class="hero-lead">Bring your school's academic and administrative operations together. Manage student records, attendance, homework, marks, fees, timetables, and school-wide workflows through one centralized platform.</p>
+          <div class="hero-cta">
+            <a href="#demo-enquiry" class="btn btn-primary">Book a Free Demo</a>
+            <a href="#platform" class="btn btn-secondary">Explore the Platform</a>
+          </div>
+          <p class="hero-trust">Designed to simplify everyday school management for administrators, principals, teachers, students, and school leadership.</p>
         </div>
 
-        <div class="plan-card featured">
-          <span class="plan-badge">Most Popular</span>
-          <h3>Gold</h3>
-          <p class="plan-tag">Full academic operations with fees &amp; timetables</p>
-          <ul class="plan-features">
-            <li><span class="check">✓</span> Everything in Basic</li>
-            <li><span class="check">✓</span> PDF report card downloads</li>
-            <li><span class="check">✓</span> Fee structure &amp; student fee status</li>
-            <li><span class="check">✓</span> Timetable planner &amp; class-teacher workflow</li>
-            <li><span class="check">✓</span> Notification center &amp; templates</li>
-            <li><span class="check">✓</span> Teacher marks manage &amp; student lookup</li>
-            <li><span class="check">✓</span> Exam timetable view</li>
-            <li><span class="check">✓</span> Homework oversight across classes</li>
-          </ul>
-          <a href="#contact" class="btn btn-primary" style="width:100%;">Contact for Quote</a>
+        <div class="hero-visual">
+          <div class="browser-frame" data-lightbox="screenshots/08-admin-dashboard.png" tabindex="0" role="button" aria-label="Enlarge CampusToday Admin Dashboard screenshot">
+            <div class="browser-bar" aria-hidden="true">
+              <span class="browser-dot"></span>
+              <span class="browser-dot"></span>
+              <span class="browser-dot"></span>
+              <span class="browser-url">app.campustoday.in</span>
+            </div>
+            <img src="screenshots/08-admin-dashboard.png" alt="CampusToday Admin Dashboard showing student, teacher, homework, and attendance overview" loading="eager">
+          </div>
+          <div class="hero-mobile-preview" data-lightbox="screenshots/02-student-dashboard.png" tabindex="0" role="button" aria-label="Enlarge CampusToday Student Portal preview">
+            <img src="screenshots/02-student-dashboard.png" alt="CampusToday Student Portal dashboard preview" loading="eager">
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Section 3: School Operational Problems -->
+    <section id="challenges">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Operational Challenges</span>
+          <h2>Managing a School Shouldn't Mean Managing Disconnected Processes.</h2>
+          <p>As student strength and academic compliance grow, relying on scattered registers, spreadsheets, and informal messaging makes daily oversight harder for leadership and staff.</p>
         </div>
 
-        <div class="plan-card">
-          <h3>Premium</h3>
-          <p class="plan-tag">Enterprise governance, analytics &amp; security</p>
-          <ul class="plan-features">
-            <li><span class="check">✓</span> Everything in Gold</li>
-            <li><span class="check">✓</span> RBAC roles &amp; permissions</li>
-            <li><span class="check">✓</span> Approval workflows</li>
-            <li><span class="check">✓</span> Bulk import &amp; bulk operations</li>
-            <li><span class="check">✓</span> Attendance governance &amp; day locks</li>
-            <li><span class="check">✓</span> Exam lifecycle windows</li>
-            <li><span class="check">✓</span> Analytics dashboard</li>
-            <li><span class="check">✓</span> Security center &amp; login audit</li>
-            <li><span class="check">✓</span> Data quality monitoring</li>
-            <li><span class="check">✓</span> Delegation management</li>
-          </ul>
-          <a href="#contact" class="btn btn-outline" style="width:100%;">Contact for Quote</a>
-        </div>
-      </div>
-
-      <div class="compare-wrap fade-in">
-        <table class="compare-table">
-          <thead>
-            <tr>
-              <th>Capability</th>
-              <th>Basic</th>
-              <th>Gold</th>
-              <th>Premium</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>Unified login (Student / Teacher / Admin)</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-            <tr><td>Student dashboard, homework, announcements</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-            <tr><td>Teacher attendance &amp; homework</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-            <tr><td>Enter marks &amp; web report cards</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-            <tr><td>Admin student &amp; teacher management</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-            <tr><td>PDF report cards</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-            <tr><td>Fee structure &amp; student fee status</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-            <tr><td>Timetable planner + class-teacher workflow</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-            <tr><td>Notification center &amp; templates</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-            <tr><td>Teacher marks manage &amp; student lookup</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-            <tr><td>Exam timetable view</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-            <tr><td>RBAC (roles &amp; permissions)</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
-            <tr><td>Approval workflows (timetable, etc.)</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
-            <tr><td>Bulk import / bulk operations</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
-            <tr><td>Attendance governance &amp; day locks</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
-            <tr><td>Exam lifecycle windows</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
-            <tr><td>Analytics dashboard</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
-            <tr><td>Security center &amp; login audit</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
-            <tr><td>Data quality monitoring</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
-            <tr><td>Delegation management</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- Benefits -->
-  <section>
-    <div class="container">
-      <div class="section-head fade-in">
-        <h2>Why Schools Choose CampusToday</h2>
-        <p>Designed for Indian schools with real academic workflows — not generic templates.</p>
-      </div>
-      <div class="benefits-grid">
-        <div class="benefit-card fade-in">
-          <div class="icon">🔗</div>
-          <h4>One Platform</h4>
-          <p>Replace scattered spreadsheets and WhatsApp groups with a single, connected system.</p>
-        </div>
-        <div class="benefit-card fade-in">
-          <div class="icon">🔒</div>
-          <h4>Role-Based Security</h4>
-          <p>Students see only their data. Teachers see only their classes. Admins control everything.</p>
-        </div>
-        <div class="benefit-card fade-in">
-          <div class="icon">📄</div>
-          <h4>Paperless Report Cards</h4>
-          <p>Generate and download term-wise report cards as PDF — instantly.</p>
-        </div>
-        <div class="benefit-card fade-in">
-          <div class="icon">💰</div>
-          <h4>Fee Transparency</h4>
-          <p>Define fee structures per class and term. Students view payment status online.</p>
-        </div>
-        <div class="benefit-card fade-in">
-          <div class="icon">📅</div>
-          <h4>Timetable Approvals</h4>
-          <p>Class teachers draft timetables; principals approve before publishing to students.</p>
-        </div>
-        <div class="benefit-card fade-in">
-          <div class="icon">🇮🇳</div>
-          <h4>Built for Indian Schools</h4>
-          <p>Term-based marks, multi-subject report cards, and South Indian academic structure ready.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Live Demo -->
-  <section class="alt">
-    <div class="container fade-in">
-      <div class="demo-cta">
-        <h2>Try the Live Demo</h2>
-        <p>Explore the full CampusToday platform with pre-loaded demo data — students, teachers, fees, timetables, and more.</p>
-        <div class="demo-creds">
-          <strong>Demo credentials (password for all):</strong> <code>Demo@2026</code><br><br>
-          Admin: <code>admin</code> &nbsp;|&nbsp;
-          Teacher: <code>priya.ramachandran</code> &nbsp;|&nbsp;
-          Student: <code>aditya.krishnan</code>
-        </div>
-        <br>
-        <a href="../index.php" class="btn btn-white" target="_blank" rel="noopener">Open Live Demo →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact -->
-  <section id="contact">
-    <div class="container">
-      <div class="section-head fade-in">
-        <h2>Request a Walkthrough</h2>
-        <p>See how CampusToday can transform your school's operations. Get in touch for a personalized demo.</p>
-      </div>
-      <div class="contact-grid fade-in">
-        <div class="contact-card">
-          <div class="contact-item">
-            <div class="contact-icon">📧</div>
+        <div class="problems-grid">
+          <article class="problem-card">
+            <span class="problem-num">01</span>
             <div>
-              <strong>Email</strong>
-              <a href="mailto:meetprasadviswa@gmail.com">meetprasadviswa@gmail.com</a>
+              <h3>Scattered Student Information</h3>
+              <p>Student profiles, class allocations, and contact records spread across separate files and spreadsheets make quick retrieval difficult.</p>
+            </div>
+          </article>
+          <article class="problem-card">
+            <span class="problem-num">02</span>
+            <div>
+              <h3>Manual Attendance &amp; Academic Records</h3>
+              <p>Paper registers and manual compilation slow down daily attendance tracking and term-end academic reporting.</p>
+            </div>
+          </article>
+          <article class="problem-card">
+            <span class="problem-num">03</span>
+            <div>
+              <h3>Repeated Staff Follow-Ups</h3>
+              <p>Principals and administrators spend valuable time chasing status updates from multiple departments and classrooms.</p>
+            </div>
+          </article>
+          <article class="problem-card">
+            <span class="problem-num">04</span>
+            <div>
+              <h3>Fragmented Homework &amp; Marks Tracking</h3>
+              <p>Keeping track of class assignments, exam marks, and report card preparation across subjects becomes error-prone.</p>
+            </div>
+          </article>
+          <article class="problem-card">
+            <span class="problem-num">05</span>
+            <div>
+              <h3>Separate Fee Records</h3>
+              <p>Fee structures and student payment statuses maintained in isolated ledgers make status visibility harder for office staff and families.</p>
+            </div>
+          </article>
+          <article class="problem-card">
+            <span class="problem-num">06</span>
+            <div>
+              <h3>Manual Timetable Coordination</h3>
+              <p>Drafting class schedules, handling subject allocations, and securing principal approvals often require back-and-forth coordination.</p>
+            </div>
+          </article>
+          <article class="problem-card">
+            <span class="problem-num">07</span>
+            <div>
+              <h3>Limited Management Visibility</h3>
+              <p>Without a consolidated operational view, trustees and correspondents depend on manual summaries to understand daily activity.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: CampusToday Solution -->
+    <section class="alt" id="solutions">
+      <div class="container">
+        <div class="section-head" id="platform">
+          <span class="eyebrow">The Platform</span>
+          <h2>One Platform. Connected School Operations.</h2>
+          <p>CampusToday brings your academic, administrative, and school-wide workflows into one structured system where every role works from the same source of truth.</p>
+        </div>
+
+        <div class="solutions-grid">
+          <article class="solution-card">
+            <div class="solution-head">
+              <div class="icon-box" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              </div>
+              <h3>School Management</h3>
+            </div>
+            <p class="lead">Give leadership and senior administrators a clear, structured view of student and staff records across classes and sections.</p>
+            <ul class="check-list">
+              <li>Centralized student and teacher information directories</li>
+              <li>Administrative overview dashboard for daily activity</li>
+              <li>Role-based access across admin, teacher, and student accounts</li>
+              <li>Delegation and school-wide oversight controls</li>
+            </ul>
+          </article>
+
+          <article class="solution-card">
+            <div class="solution-head">
+              <div class="icon-box" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+              </div>
+              <h3>Academic Management</h3>
+            </div>
+            <p class="lead">Standardize everyday classroom and examination workflows so teachers and principals stay aligned throughout the term.</p>
+            <ul class="check-list">
+              <li>Session-wise daily attendance recording and governance</li>
+              <li>Homework publishing and cross-class oversight</li>
+              <li>Marks entry, management, and web/PDF report cards</li>
+              <li>Class timetable planning, exam timetables, and exam windows</li>
+            </ul>
+          </article>
+
+          <article class="solution-card">
+            <div class="solution-head">
+              <div class="icon-box" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              </div>
+              <h3>Administrative Management</h3>
+            </div>
+            <p class="lead">Reduce repetitive office work and keep administrative records accurate, searchable, and accountable.</p>
+            <ul class="check-list">
+              <li>Class- and term-based fee structures and student fee-status tracking</li>
+              <li>Targeted school-wide notifications and announcement templates</li>
+              <li>CSV bulk import for student records and teacher allocations</li>
+              <li>Approval workflows and data quality monitoring checks</li>
+            </ul>
+          </article>
+
+          <article class="solution-card">
+            <div class="solution-head">
+              <div class="icon-box" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              </div>
+              <h3>Connected User Experience</h3>
+            </div>
+            <p class="lead">One login entry point directs each user to a dedicated portal tailored to their responsibilities.</p>
+            <ul class="check-list">
+              <li>Admin portal for governance, records, and oversight</li>
+              <li>Teacher portal scoped to assigned classes and subjects</li>
+              <li>Student portal for marks, report cards, homework, and fee status</li>
+              <li>Consistent, mobile-responsive interface across devices</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Benefits for School Leadership -->
+    <section id="leadership">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">For Decision-Makers &amp; Teams</span>
+          <h2>More Visibility for Leadership. Less Operational Friction for Everyone.</h2>
+          <p>Every stakeholder in your school gains clarity without needing technical expertise or extra coordination.</p>
+        </div>
+
+        <div class="benefits-grid">
+          <article class="benefit-panel">
+            <div class="benefit-role">Owners, Trustees &amp; Correspondents</div>
+            <h3>School Oversight Without Dependency</h3>
+            <p>Monitor how your school is operating from a single system instead of waiting on manual compilations from multiple departments.</p>
+            <ul class="check-list">
+              <li>Better visibility into school operations</li>
+              <li>Centralized access to relevant academic and fee information</li>
+              <li>More organized, accountable administrative processes</li>
+              <li>Reduced dependency on scattered files and spreadsheets</li>
+            </ul>
+          </article>
+
+          <article class="benefit-panel">
+            <div class="benefit-role">Principals &amp; Directors</div>
+            <h3>Structured Academic Control</h3>
+            <p>Track classroom execution, review academic records, and approve key schedules through clear, documented workflows.</p>
+            <ul class="check-list">
+              <li>Clearer oversight of attendance, homework, and marks</li>
+              <li>Structured approval workflows for timetables and changes</li>
+              <li>Easier identification of operational gaps</li>
+              <li>Consolidated information with less manual follow-up</li>
+            </ul>
+          </article>
+
+          <article class="benefit-panel">
+            <div class="benefit-role">Administrative Officers &amp; Office Staff</div>
+            <h3>Organized Records &amp; Faster Retrieval</h3>
+            <p>Maintain accurate student, teacher, and fee records in one place while reducing repetitive manual data entry.</p>
+            <ul class="check-list">
+              <li>Centralized student and staff directories</li>
+              <li>Simplified attendance and fee-status management</li>
+              <li>Organized school notifications and templates</li>
+              <li>Bulk CSV operations and data quality checks</li>
+            </ul>
+          </article>
+
+          <article class="benefit-panel">
+            <div class="benefit-role">Teachers</div>
+            <h3>Simple Daily Classroom Workflows</h3>
+            <p>Focus on teaching with straightforward tools scoped strictly to your assigned classes and subjects.</p>
+            <ul class="check-list">
+              <li>Convenient session-wise attendance recording</li>
+              <li>Streamlined homework publishing and marks entry</li>
+              <li>Direct access to assigned class and student details</li>
+              <li>Class timetable drafting with submission for approval</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Product Walkthrough -->
+    <section class="alt" id="walkthrough">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Product Walkthrough</span>
+          <h2>See How Your School Works With CampusToday.</h2>
+          <p>Explore actual screens from the CampusToday application. Select any workflow step below or click an image to enlarge.</p>
+        </div>
+
+        <div class="walkthrough-wrap">
+          <div class="walkthrough-nav" id="wtNav" role="tablist" aria-label="Product walkthrough steps"></div>
+
+          <div class="wt-stage">
+            <div class="wt-image-box" id="wtImageBox" data-lightbox="screenshots/08-admin-dashboard.png" tabindex="0" role="button" aria-label="Enlarge walkthrough screenshot">
+              <img id="wtImg" src="screenshots/08-admin-dashboard.png" alt="Admin dashboard overview" loading="lazy">
+            </div>
+            <div class="wt-details">
+              <h3 id="wtTitle">1. Admin Dashboard — School Overview</h3>
+              <div class="wt-meta">
+                <div class="wt-meta-box">
+                  <strong>What You Can Accomplish</strong>
+                  <p id="wtAccomplish">View consolidated counts for students, teachers, homework, and today's attendance alongside recent homework and notifications.</p>
+                </div>
+                <div class="wt-meta-box">
+                  <strong>Why It Matters to the School</strong>
+                  <p id="wtMatters">Gives principals and management an immediate daily pulse without requesting separate department reports.</p>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="contact-item">
-            <div class="contact-icon">📞</div>
-            <div>
-              <strong>Phone</strong>
-              <a href="tel:+919585573341">9585573341</a>
-            </div>
-          </div>
-          <p style="margin-top:1rem;font-size:0.9rem;color:var(--muted);">We respond within one business day. No commitment required — just a conversation about your school's needs.</p>
-        </div>
-        <div class="portal-img" data-lightbox="screenshots/10-admin-planner.png">
-          <img src="screenshots/10-admin-planner.png" alt="Timetable planner" loading="lazy">
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
+    <!-- Section 7: Role-Based Platform Experience -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Role-Based Access</span>
+          <h2>The Right Information for Every Role.</h2>
+          <p>CampusToday connects three purpose-built portals to one unified school database. Each role sees only the modules and records authorized for their responsibilities.</p>
+        </div>
+
+        <div class="portals-grid">
+          <article class="portal-card">
+            <span class="portal-badge">Access Level: Admin</span>
+            <h3>Admin Portal</h3>
+            <p>Full school configuration, oversight, governance, and administrative operations.</p>
+            <ul class="check-list">
+              <li>Manage school, student, and teacher records</li>
+              <li>Handle attendance governance, fees, and notifications</li>
+              <li>Configure RBAC permissions, delegation, and approval policies</li>
+              <li>Run bulk CSV imports and data quality checks</li>
+              <li>Access analytics, exam lifecycle, and login audit logs</li>
+            </ul>
+          </article>
+
+          <article class="portal-card">
+            <span class="portal-badge">Access Level: Teacher</span>
+            <h3>Teacher Portal</h3>
+            <p>Focused daily academic tools scoped strictly to the teacher's allocated classes and subjects.</p>
+            <ul class="check-list">
+              <li>Record attendance across morning, afternoon, and evening sessions</li>
+              <li>Assign class homework and publish announcements</li>
+              <li>Enter and manage marks where authorized</li>
+              <li>View assigned student profiles and exam timetables</li>
+              <li>Draft class timetables and submit for approval</li>
+            </ul>
+          </article>
+
+          <article class="portal-card">
+            <span class="portal-badge">Access Level: Student</span>
+            <h3>Student Portal</h3>
+            <p>Read-only academic self-service for students and families to stay informed from any device.</p>
+            <ul class="check-list">
+              <li>View personal attendance and academic overview</li>
+              <li>Access term-wise report cards online and download PDFs</li>
+              <li>Check daily homework and school announcements</li>
+              <li>View approved class timetables and student fee status</li>
+              <li>Manage account profile and update password securely</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: How CampusToday Works -->
+    <section class="alt" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Getting Started</span>
+          <h2>A Simpler Way to Manage Your School.</h2>
+          <p>A structured, four-step approach to bringing your school onto CampusToday.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-number">1</div>
+            <h3>School Setup</h3>
+            <p>Configure your academic structure, classes, sections, subjects, fee structures, and school policies.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-number">2</div>
+            <h3>User Access</h3>
+            <p>Provide role-specific login access to administrators, teachers, and students with appropriate permissions.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-number">3</div>
+            <h3>Daily Operations</h3>
+            <p>Manage attendance, homework, marks, timetables, fee tracking, and notifications through one connected portal.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-number">4</div>
+            <h3>School-Wide Oversight</h3>
+            <p>Review academic and administrative activity centrally, process approvals, and maintain accountable records.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9: Security and Control -->
+    <section id="security">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Governance &amp; Control</span>
+          <h2>School Information Deserves Responsible Management.</h2>
+          <p>CampusToday is built with practical access controls and accountability features to keep school records structured and properly governed.</p>
+        </div>
+
+        <div class="security-grid">
+          <article class="security-card">
+            <h3>Role-Based Access Control (RBAC)</h3>
+            <p>Students, teachers, and administrators have separate access levels, with granular permission controls and delegation for administrative staff.</p>
+          </article>
+          <article class="security-card">
+            <h3>Password Hashing &amp; Reset Controls</h3>
+            <p>User passwords are stored using standard cryptographic password hashing, with administrative support for forced password resets.</p>
+          </article>
+          <article class="security-card">
+            <h3>Session Management</h3>
+            <p>Sessions use HttpOnly and SameSite cookie protections, session ID regeneration on login, and configurable inactivity timeouts.</p>
+          </article>
+          <article class="security-card">
+            <h3>Scoped Access Restrictions</h3>
+            <p>Server-side checks verify user roles on protected routes and restrict teacher attendance actions to allocated classes and sections.</p>
+          </article>
+          <article class="security-card">
+            <h3>Audit Logging &amp; Login History</h3>
+            <p>Login attempts (including IP address and status) and key administrative actions are recorded for school accountability.</p>
+          </article>
+          <article class="security-card">
+            <h3>Approval Policies &amp; HTTPS</h3>
+            <p>Configurable approval workflows, attendance day-lock governance, and encrypted HTTPS delivery on campustoday.in and app.campustoday.in.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: Pricing and Plans -->
+    <section class="alt" id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Plans &amp; Editions</span>
+          <h2>Choose the Right Level of Management for Your School.</h2>
+          <p>Select the edition that matches your school's current operational needs. Pricing is tailored per school—request a quotation for a clear breakdown.</p>
+        </div>
+
+        <div class="plans-grid">
+          <article class="plan-card">
+            <h3>Basic</h3>
+            <p class="plan-sub">Core digital operations for schools transitioning away from manual registers.</p>
+            <div class="plan-quote-note">Custom quotation — Request Pricing</div>
+            <ul class="check-list">
+              <li>Unified login for Student, Teacher, and Admin roles</li>
+              <li>Student dashboard, homework, and announcements</li>
+              <li>Teacher attendance recording and homework publishing</li>
+              <li>Marks entry and web-based report cards</li>
+              <li>Admin student and teacher directory management</li>
+              <li>Basic attendance and marks oversight</li>
+              <li>Profile and password management</li>
+            </ul>
+            <a href="#demo-enquiry" class="btn btn-secondary">Request Pricing</a>
+          </article>
+
+          <article class="plan-card recommended">
+            <span class="plan-pill">Recommended for Most Schools</span>
+            <h3>Gold</h3>
+            <p class="plan-sub">Complete academic operations with fee tracking, PDF report cards, and timetable workflows.</p>
+            <div class="plan-quote-note">Custom quotation — Request Pricing</div>
+            <ul class="check-list">
+              <li>Everything in Basic</li>
+              <li>Downloadable PDF report cards</li>
+              <li>Class- and term-based fee structures and student fee status</li>
+              <li>Timetable planner and class-teacher submission workflow</li>
+              <li>Notification center and announcement templates</li>
+              <li>Teacher marks management and student lookup</li>
+              <li>Exam timetable view and cross-class homework oversight</li>
+            </ul>
+            <a href="#demo-enquiry" class="btn btn-primary">Request Pricing</a>
+          </article>
+
+          <article class="plan-card">
+            <h3>Premium</h3>
+            <p class="plan-sub">Full school governance, granular permissions, analytics, and audit controls.</p>
+            <div class="plan-quote-note">Custom quotation — Request Pricing</div>
+            <ul class="check-list">
+              <li>Everything in Gold</li>
+              <li>Granular RBAC roles and permissions</li>
+              <li>Structured approval workflows and policies</li>
+              <li>Bulk CSV import and bulk operations</li>
+              <li>Attendance governance and day-lock controls</li>
+              <li>Exam lifecycle windows and analytics dashboard</li>
+              <li>Security controls, login audit, data quality, and delegation</li>
+            </ul>
+            <a href="#demo-enquiry" class="btn btn-secondary">Request Pricing</a>
+          </article>
+        </div>
+
+        <div class="compare-wrap">
+          <table class="compare-table" aria-label="Plan capability comparison">
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">Basic</th>
+                <th scope="col">Gold</th>
+                <th scope="col">Premium</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Unified login (Student, Teacher, Admin)</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Student dashboard, homework &amp; announcements</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Teacher attendance &amp; homework</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Marks entry &amp; web report cards</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Admin student &amp; teacher management</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td></tr>
+              <tr><td>PDF report card downloads</td><td class="compare-no">—</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Fee structures &amp; student fee status</td><td class="compare-no">—</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Timetable planner &amp; class-teacher workflow</td><td class="compare-no">—</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Notification center &amp; templates</td><td class="compare-no">—</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Teacher marks management &amp; student lookup</td><td class="compare-no">—</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Exam timetable view</td><td class="compare-no">—</td><td class="compare-yes">Included</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Granular RBAC roles &amp; permissions</td><td class="compare-no">—</td><td class="compare-no">—</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Approval workflows &amp; policies</td><td class="compare-no">—</td><td class="compare-no">—</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Bulk CSV import &amp; bulk operations</td><td class="compare-no">—</td><td class="compare-no">—</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Attendance governance &amp; day locks</td><td class="compare-no">—</td><td class="compare-no">—</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Exam lifecycle windows &amp; analytics dashboard</td><td class="compare-no">—</td><td class="compare-no">—</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Security controls, login audit &amp; data quality</td><td class="compare-no">—</td><td class="compare-no">—</td><td class="compare-yes">Included</td></tr>
+              <tr><td>Delegation management</td><td class="compare-no">—</td><td class="compare-no">—</td><td class="compare-yes">Included</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="quote-process"><strong>How to request a quotation:</strong> Submit the demo enquiry form below with your school type and approximate student strength, or call us directly. Our team will share a tailored quotation after understanding your requirements.</p>
+      </div>
+    </section>
+
+    <!-- Section 11: FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Frequently Asked Questions</span>
+          <h2>Questions From School Decision-Makers.</h2>
+          <p>Clear answers based on the current capabilities of the CampusToday platform.</p>
+        </div>
+
+        <div class="faq-list" id="faqList">
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>1. What is CampusToday?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">CampusToday is a centralized school management platform that brings student records, attendance, homework, marks, report cards, fee status, timetables, notifications, and administrative approvals into one portal.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>2. Which schools can use CampusToday?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">CampusToday is designed for schools in India organized by classes, sections, subjects, and academic terms. During a demo, we review your academic structure to confirm fit.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>3. What administrative operations can be managed?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">Administrators can manage student and teacher directories, attendance oversight and day locks, fee structures and student fee status, timetable planning, exam lifecycles, notifications, bulk CSV imports, data quality checks, and role permissions.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>4. Does CampusToday support teachers and students separately?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">Yes. CampusToday provides dedicated role-based portals for Administrators, Teachers, and Students through a single login page, ensuring each user sees only the tools and records relevant to their role.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>5. Can management monitor school activities?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">Yes. The Admin portal includes an overview dashboard, analytics views, approval queues, attendance governance, data quality checks, and login/audit logs so leadership can review operational activity centrally.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>6. Can teachers record attendance and manage homework?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">Yes. Teachers can record session-wise attendance (morning, afternoon, evening), publish homework, post announcements, and enter or manage marks for their assigned classes and subjects.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>7. Can students access report cards and academic information?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">Yes. Students can log into the Student Portal to view attendance, homework, announcements, approved timetables, term-wise marks, web report cards, and downloadable PDF report cards. Note: Families access this information through the student account; there is no separate parent login.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>8. Does the platform support fee management?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">Yes. Administrators can define fee structures per class and term and update student fee payment statuses, while students can view their fee status online. Online payment gateway checkout is not included at this time.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>9. Can the application be accessed from mobile devices?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">Yes. CampusToday is a web-based platform with a responsive interface that adapts to desktop computers, tablets, and mobile browsers.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>10. How is user access controlled?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">Access is enforced through role-based authentication (Student, Teacher, Admin), password hashing, session timeouts, teacher class-allocation checks, and granular admin RBAC permissions and delegation.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>11. How can a school get started?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">Begin by requesting a free product demonstration. Our team will walk through your school workflows, confirm the appropriate edition, and guide you on setup.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>12. How can we request a product demonstration?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">Use the Demo Enquiry form below or call +91 95855 73341 to schedule a walkthrough tailored to your school.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>13. What does implementation involve?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">Implementation covers setting up your class and section structure, importing or adding student and teacher records (CSV bulk upload is supported in Premium), configuring fee structures and permissions, and orienting your staff.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-btn" type="button" aria-expanded="false"><span>14. How is pricing determined?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+            <div class="faq-panel">Pricing is quoted based on the edition selected (Basic, Gold, or Premium) and your school's requirements. Contact us for a custom quotation.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 12: Strong Conversion Section -->
+    <section class="alt" id="demo-enquiry">
+      <div class="container" id="contact">
+        <div class="conversion-box">
+          <div class="conversion-copy">
+            <h2>Let's Make Your School Easier to Manage.</h2>
+            <p>See how CampusToday can bring your school's academic and administrative workflows into one connected platform.</p>
+            <div class="conversion-ctas">
+              <a href="#schoolName" class="btn btn-white">Request a Free Demo</a>
+              <a href="tel:+919585573341" class="btn btn-outline-light">Talk to Our Team</a>
+            </div>
+            <div class="direct-contact">
+              <div><strong>Phone:</strong> <a href="tel:+919585573341">+91 95855 73341</a></div>
+              <div><strong>Email:</strong> <a href="mailto:meetprasadviswa@gmail.com">meetprasadviswa@gmail.com</a></div>
+              <div><strong>Application Portal:</strong> <a href="https://app.campustoday.in/" target="_blank" rel="noopener">app.campustoday.in</a></div>
+            </div>
+          </div>
+
+          <div class="demo-form-card">
+            <h3>Request a Free School Demo</h3>
+            <form id="demoForm" novalidate>
+              <!-- Honeypot spam protection -->
+              <div class="sr-only" aria-hidden="true">
+                <label for="website">Leave this field empty</label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label for="schoolName">School Name *</label>
+                  <input type="text" id="schoolName" name="schoolName" required placeholder="e.g., Sri Vidya Matriculation School">
+                  <span class="field-error" id="err-schoolName"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="contactName">Contact Person's Name *</label>
+                  <input type="text" id="contactName" name="contactName" required placeholder="Full name">
+                  <span class="field-error" id="err-contactName"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="designation">Designation *</label>
+                  <select id="designation" name="designation" required>
+                    <option value="">Select designation</option>
+                    <option value="Owner / Trustee / Correspondent">Owner / Trustee / Correspondent</option>
+                    <option value="Director">Director</option>
+                    <option value="Principal / Vice Principal">Principal / Vice Principal</option>
+                    <option value="Administrative Officer">Administrative Officer</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <span class="field-error" id="err-designation"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="phone">Phone Number *</label>
+                  <input type="tel" id="phone" name="phone" required placeholder="+91 98765 43210">
+                  <span class="field-error" id="err-phone"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="email">Email Address *</label>
+                  <input type="email" id="email" name="email" required placeholder="name@school.edu.in">
+                  <span class="field-error" id="err-email"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="schoolType">School Board / Type *</label>
+                  <select id="schoolType" name="schoolType" required>
+                    <option value="">Select school type</option>
+                    <option value="Matriculation School">Matriculation School</option>
+                    <option value="CBSE / ICSE School">CBSE / ICSE School</option>
+                    <option value="State Board School">State Board School</option>
+                    <option value="Higher Secondary School">Higher Secondary School</option>
+                    <option value="Group of Schools / Trust">Group of Schools / Trust</option>
+                  </select>
+                  <span class="field-error" id="err-schoolType"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="studentStrength">Approximate Student Strength *</label>
+                  <select id="studentStrength" name="studentStrength" required>
+                    <option value="">Select range</option>
+                    <option value="Up to 300 students">Up to 300 students</option>
+                    <option value="301 - 800 students">301 – 800 students</option>
+                    <option value="801 - 1,500 students">801 – 1,500 students</option>
+                    <option value="1,500+ students">1,500+ students</option>
+                  </select>
+                  <span class="field-error" id="err-studentStrength"></span>
+                </div>
+
+                <div class="form-group full">
+                  <label for="requirements">Message or Requirements</label>
+                  <textarea id="requirements" name="requirements" rows="3" placeholder="Tell us about your current workflows, preferred plan (Basic / Gold / Premium), or questions."></textarea>
+                </div>
+
+                <div class="form-group full">
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">Prepare Demo Enquiry</button>
+                </div>
+              </div>
+
+              <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Section 13: Footer -->
   <footer>
     <div class="container">
-      <p>&copy; 2026 CampusToday. All rights reserved.</p>
-      <p style="margin-top:0.5rem;"><a href="mailto:meetprasadviswa@gmail.com">meetprasadviswa@gmail.com</a> &nbsp;·&nbsp; <a href="tel:+919585573341">9585573341</a></p>
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="../assets/img/campustoday/header-light.png" alt="CampusToday" width="150" height="34" loading="lazy">
+          <p>Centralized school management platform uniting school leadership, administration, teachers, and students in one connected portal.</p>
+        </div>
+
+        <div>
+          <h4>Platform</h4>
+          <ul class="footer-links">
+            <li><a href="#platform">Platform Overview</a></li>
+            <li><a href="#solutions">Solutions</a></li>
+            <li><a href="#walkthrough">Product Walkthrough</a></li>
+            <li><a href="#security">Security &amp; Control</a></li>
+            <li><a href="#pricing">Pricing &amp; Plans</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Portals &amp; Access</h4>
+          <ul class="footer-links">
+            <li><a href="#features">Admin Portal</a></li>
+            <li><a href="#features">Teacher Portal</a></li>
+            <li><a href="#features">Student Portal</a></li>
+            <li><a href="https://app.campustoday.in/" target="_blank" rel="noopener">Application Login</a></li>
+            <li><a href="#demo-enquiry">Book a Free Demo</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Contact &amp; Legal</h4>
+          <ul class="footer-links">
+            <li><a href="mailto:meetprasadviswa@gmail.com">meetprasadviswa@gmail.com</a></li>
+            <li><a href="tel:+919585573341">+91 95855 73341</a></li>
+            <li><button type="button" data-legal="privacy">Privacy Policy</button></li>
+            <li><button type="button" data-legal="terms">Terms and Conditions</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 CampusToday. All rights reserved.</span>
+        <span>Website: campustoday.in &middot; Portal: app.campustoday.in</span>
+      </div>
     </div>
   </footer>
 
-  <!-- Lightbox -->
-  <div class="lightbox" id="lightbox">
-    <button class="lightbox-close" id="lightboxClose" aria-label="Close">&times;</button>
-    <img id="lightboxImg" src="" alt="Enlarged screenshot">
+  <!-- Screenshot Lightbox -->
+  <div class="modal-backdrop" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged product screenshot">
+    <button class="modal-close" id="lightboxClose" type="button" aria-label="Close screenshot">&times;</button>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="Enlarged CampusToday application screenshot">
+  </div>
+
+  <!-- Legal Info Modal -->
+  <div class="modal-backdrop" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+    <div class="legal-dialog">
+      <button class="modal-close" id="legalClose" type="button" aria-label="Close dialog" style="color:#0f172a;background:#f1f5f9;border-color:#e2e8f0;">&times;</button>
+      <h3 id="legalTitle"></h3>
+      <div id="legalBody"></div>
+    </div>
   </div>
 
   <script>
     (function () {
-      var shots = [
-        { src: 'screenshots/01-login.png', label: 'Login', caption: 'Login — unified access for students, teachers, and administrators' },
-        { src: 'screenshots/02-student-dashboard.png', label: 'Student', caption: 'Student dashboard — attendance, marks, and notifications at a glance' },
-        { src: 'screenshots/03-student-report-card.png', label: 'Report Card', caption: 'Term-wise report cards with subject marks and totals' },
-        { src: 'screenshots/04-student-fees.png', label: 'Fees', caption: 'Student fee status — transparent payment tracking per term' },
-        { src: 'screenshots/05-teacher-dashboard.png', label: 'Teacher', caption: 'Teacher dashboard — homework, attendance, and quick actions' },
-        { src: 'screenshots/06-teacher-attendance.png', label: 'Attendance', caption: 'Mark attendance by date and session with instant save' },
-        { src: 'screenshots/07-teacher-timetable.png', label: 'Timetable', caption: 'Class teacher timetable editor with submit-for-approval workflow' },
-        { src: 'screenshots/08-admin-dashboard.png', label: 'Admin', caption: 'Admin dashboard — school-wide overview and controls' },
-        { src: 'screenshots/09-admin-fees.png', label: 'Fee Mgmt', caption: 'Admin fee structure — define terms, amounts, and payment status' },
-        { src: 'screenshots/10-admin-planner.png', label: 'Planner', caption: 'Timetable planner — assign subjects, teachers, and periods' }
+      // Sticky nav shadow
+      var nav = document.getElementById('topNav');
+      window.addEventListener('scroll', function () {
+        nav.classList.toggle('scrolled', window.scrollY > 12);
+      }, { passive: true });
+
+      // Mobile menu
+      var navToggle = document.getElementById('navToggle');
+      var navMenu = document.getElementById('navMenu');
+      navToggle.addEventListener('click', function () {
+        var isOpen = navMenu.classList.toggle('open');
+        navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+      navMenu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          navMenu.classList.remove('open');
+          navToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // Product walkthrough data (verified screenshots only)
+      var walkthroughSteps = [
+        {
+          src: 'screenshots/08-admin-dashboard.png',
+          title: '1. Admin Dashboard — School Overview',
+          short: 'Admin Dashboard',
+          accomplish: 'View consolidated counts for students, teachers, homework, and today\'s attendance alongside recent homework and notifications.',
+          matters: 'Gives principals and management an immediate daily pulse without requesting separate department reports.'
+        },
+        {
+          src: 'screenshots/06-teacher-attendance.png',
+          title: '2. Attendance Management — Daily Workflows',
+          short: 'Attendance Workflows',
+          accomplish: 'Record attendance by date and session (morning, afternoon, evening) for allocated classes with instant saving.',
+          matters: 'Replaces paper attendance registers and helps leadership monitor daily student attendance consistently.'
+        },
+        {
+          src: 'screenshots/10-admin-planner.png',
+          title: '3. Timetable Planner — Structured Scheduling',
+          short: 'Timetable Planner',
+          accomplish: 'Assign subjects, teachers, and periods across classes and sections from one structured planning interface.',
+          matters: 'Eliminates scheduling conflicts and reduces manual coordination when classes or teachers change.'
+        },
+        {
+          src: 'screenshots/09-admin-fees.png',
+          title: '4. Fee Management — Structures & Status Tracking',
+          short: 'Fee Management',
+          accomplish: 'Define class- and term-wise fee structures and maintain clear student payment status records.',
+          matters: 'Keeps office fee records organized and gives management and families transparent visibility into dues.'
+        },
+        {
+          src: 'screenshots/05-teacher-dashboard.png',
+          title: '5. Teacher Portal — Daily Teaching Overview',
+          short: 'Teacher Portal',
+          accomplish: 'Access homework counts, attendance marked, announcements, and assigned class schedules from one dashboard.',
+          matters: 'Keeps teaching staff focused on their assigned classes without clutter from unrelated administrative modules.'
+        },
+        {
+          src: 'screenshots/07-teacher-timetable.png',
+          title: '6. Timetable Approvals — Class Teacher to Principal',
+          short: 'Timetable Approvals',
+          accomplish: 'Class teachers draft their class timetable and submit it through a structured approval workflow before publishing.',
+          matters: 'Ensures principals retain formal oversight before schedules become visible to students.'
+        },
+        {
+          src: 'screenshots/02-student-dashboard.png',
+          title: '7. Student Portal — Academic Information Access',
+          short: 'Student Portal',
+          accomplish: 'Students view their attendance summary, marks overview, homework, and school notifications in one place.',
+          matters: 'Reduces routine office enquiries and keeps students and families informed from any device.'
+        },
+        {
+          src: 'screenshots/03-student-report-card.png',
+          title: '8. Marks & Report Cards — Term-Wise Performance',
+          short: 'Report Cards',
+          accomplish: 'Review subject-wise marks and totals online and download formatted PDF report cards.',
+          matters: 'Streamlines term-end academic reporting and reduces manual printing and distribution effort.'
+        },
+        {
+          src: 'screenshots/04-student-fees.png',
+          title: '9. Student Fee Status — Transparent Records',
+          short: 'Student Fee Status',
+          accomplish: 'Students view term-wise fee structures and current payment status in a read-only portal view.',
+          matters: 'Builds clarity between the school\'s accounts office and families regarding fee status.'
+        },
+        {
+          src: 'screenshots/01-login.png',
+          title: '10. Unified Login — Role-Based Entry',
+          short: 'Unified Login',
+          accomplish: 'Students, teachers, and administrators sign in from one unified portal URL with role validation.',
+          matters: 'Simplifies access across the entire school while keeping each role\'s workspace isolated.'
+        }
       ];
 
-      var activeIdx = 0;
-      var tabsEl = document.getElementById('shotTabs');
-      var scrollEl = document.getElementById('shotScroll');
-      var mainImg = document.getElementById('shotMain');
-      var captionEl = document.getElementById('shotCaption');
-      var viewerEl = document.getElementById('shotViewer');
+      var wtNav = document.getElementById('wtNav');
+      var wtImg = document.getElementById('wtImg');
+      var wtImageBox = document.getElementById('wtImageBox');
+      var wtTitle = document.getElementById('wtTitle');
+      var wtAccomplish = document.getElementById('wtAccomplish');
+      var wtMatters = document.getElementById('wtMatters');
 
-      function setShot(idx) {
-        activeIdx = idx;
-        var s = shots[idx];
-        mainImg.src = s.src;
-        mainImg.alt = s.caption;
-        captionEl.textContent = s.caption;
-        viewerEl.setAttribute('data-lightbox', s.src);
-        tabsEl.querySelectorAll('.shot-tab').forEach(function (t, i) {
-          t.classList.toggle('active', i === idx);
-        });
-        scrollEl.querySelectorAll('.shot-thumb').forEach(function (t, i) {
-          t.classList.toggle('active', i === idx);
+      function selectStep(idx) {
+        var s = walkthroughSteps[idx];
+        wtImg.src = s.src;
+        wtImg.alt = s.title;
+        wtImageBox.setAttribute('data-lightbox', s.src);
+        wtTitle.textContent = s.title;
+        wtAccomplish.textContent = s.accomplish;
+        wtMatters.textContent = s.matters;
+        wtNav.querySelectorAll('.wt-step').forEach(function (btn, i) {
+          var active = i === idx;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
         });
       }
 
-      shots.forEach(function (s, i) {
-        var tab = document.createElement('button');
-        tab.className = 'shot-tab' + (i === 0 ? ' active' : '');
-        tab.textContent = s.label;
-        tab.addEventListener('click', function () { setShot(i); });
-        tabsEl.appendChild(tab);
-
-        var thumb = document.createElement('div');
-        thumb.className = 'shot-thumb' + (i === 0 ? ' active' : '');
-        thumb.innerHTML = '<img src="' + s.src + '" alt="' + s.label + '" loading="lazy">';
-        thumb.addEventListener('click', function () { setShot(i); });
-        scrollEl.appendChild(thumb);
+      walkthroughSteps.forEach(function (s, idx) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'wt-step' + (idx === 0 ? ' active' : '');
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+        btn.innerHTML = '<span class="wt-step-num">Step ' + (idx + 1) + '</span><span class="wt-step-title">' + s.short + '</span>';
+        btn.addEventListener('click', function () { selectStep(idx); });
+        wtNav.appendChild(btn);
       });
 
+      // Lightbox
       var lightbox = document.getElementById('lightbox');
       var lightboxImg = document.getElementById('lightboxImg');
       var lightboxClose = document.getElementById('lightboxClose');
 
-      function openLightbox(src) {
+      function openLightbox(src, altText) {
         lightboxImg.src = src;
+        if (altText) lightboxImg.alt = altText;
         lightbox.classList.add('open');
         document.body.style.overflow = 'hidden';
+        lightboxClose.focus();
       }
       function closeLightbox() {
         lightbox.classList.remove('open');
@@ -759,41 +1423,161 @@
       document.querySelectorAll('[data-lightbox]').forEach(function (el) {
         el.addEventListener('click', function () {
           var src = el.getAttribute('data-lightbox');
-          if (src) openLightbox(src);
+          var img = el.querySelector('img');
+          if (src) openLightbox(src, img ? img.alt : '');
+        });
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            var src = el.getAttribute('data-lightbox');
+            var img = el.querySelector('img');
+            if (src) openLightbox(src, img ? img.alt : '');
+          }
         });
       });
       lightboxClose.addEventListener('click', closeLightbox);
       lightbox.addEventListener('click', function (e) {
         if (e.target === lightbox) closeLightbox();
       });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') closeLightbox();
+
+      // FAQ Accordion
+      document.querySelectorAll('.faq-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+          btn.nextElementSibling.classList.toggle('open', !expanded);
+        });
       });
 
-      var nav = document.getElementById('nav');
-      window.addEventListener('scroll', function () {
-        nav.classList.toggle('scrolled', window.scrollY > 20);
-      });
+      // Legal Modals
+      var legalModal = document.getElementById('legalModal');
+      var legalTitle = document.getElementById('legalTitle');
+      var legalBody = document.getElementById('legalBody');
+      var legalClose = document.getElementById('legalClose');
+      var legalContent = {
+        privacy: {
+          title: 'Privacy Policy Summary',
+          html: '<p>CampusToday collects demo enquiry details solely to respond to school demonstration and quotation requests.</p><p>Enquiry details are not sold or shared with third-party marketers. For questions regarding school data handling, contact <a href="mailto:meetprasadviswa@gmail.com">meetprasadviswa@gmail.com</a>.</p>'
+        },
+        terms: {
+          title: 'Terms and Conditions Summary',
+          html: '<p>This website provides product information for the CampusToday school management platform (campustoday.in and app.campustoday.in).</p><p>School access, edition scope, and onboarding terms are governed by the quotation and service agreement finalized with your school.</p>'
+        }
+      };
 
-      var navToggle = document.getElementById('navToggle');
-      var navLinks = document.getElementById('navLinks');
-      navToggle.addEventListener('click', function () {
-        navLinks.classList.toggle('open');
+      document.querySelectorAll('[data-legal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-legal');
+          var data = legalContent[key];
+          if (!data) return;
+          legalTitle.textContent = data.title;
+          legalBody.innerHTML = data.html;
+          legalModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+          legalClose.focus();
+        });
       });
-      navLinks.querySelectorAll('a').forEach(function (a) {
-        a.addEventListener('click', function () { navLinks.classList.remove('open'); });
-      });
-
-      if ('IntersectionObserver' in window) {
-        var obs = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
-          });
-        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-        document.querySelectorAll('.fade-in').forEach(function (el) { obs.observe(el); });
-      } else {
-        document.querySelectorAll('.fade-in').forEach(function (el) { el.classList.add('visible'); });
+      function closeLegal() {
+        legalModal.classList.remove('open');
+        document.body.style.overflow = '';
       }
+      legalClose.addEventListener('click', closeLegal);
+      legalModal.addEventListener('click', function (e) {
+        if (e.target === legalModal) closeLegal();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (lightbox.classList.contains('open')) closeLightbox();
+          if (legalModal.classList.contains('open')) closeLegal();
+        }
+      });
+
+      // Demo Enquiry Validation + Honest Submission Feedback (Static Site Notice)
+      var form = document.getElementById('demoForm');
+      var statusEl = document.getElementById('formStatus');
+      var lastLoadedAt = Date.now();
+
+      function clearErrors() {
+        form.querySelectorAll('.field-error').forEach(function (el) { el.textContent = ''; });
+      }
+      function setError(id, msg) {
+        var el = document.getElementById('err-' + id);
+        if (el) el.textContent = msg;
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearErrors();
+        statusEl.className = 'form-status';
+        statusEl.innerHTML = '';
+
+        // Honeypot & basic timing spam check
+        if (form.website.value.trim() !== '' || (Date.now() - lastLoadedAt) < 1500) {
+          statusEl.className = 'form-status error show';
+          statusEl.textContent = 'Submission blocked by spam check. Please try again.';
+          return;
+        }
+
+        var school = form.schoolName.value.trim();
+        var name = form.contactName.value.trim();
+        var desig = form.designation.value.trim();
+        var phone = form.phone.value.trim();
+        var email = form.email.value.trim();
+        var type = form.schoolType.value.trim();
+        var strength = form.studentStrength.value.trim();
+        var reqs = form.requirements.value.trim();
+
+        var valid = true;
+        if (school.length < 2) { setError('schoolName', 'Please enter your school name.'); valid = false; }
+        if (name.length < 2) { setError('contactName', 'Please enter the contact person\'s name.'); valid = false; }
+        if (!desig) { setError('designation', 'Please select a designation.'); valid = false; }
+        if (!/^[+\d\s()-]{8,18}$/.test(phone)) { setError('phone', 'Please enter a valid phone number.'); valid = false; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('email', 'Please enter a valid email address.'); valid = false; }
+        if (!type) { setError('schoolType', 'Please select a school type.'); valid = false; }
+        if (!strength) { setError('studentStrength', 'Please select approximate student strength.'); valid = false; }
+
+        if (!valid) {
+          statusEl.className = 'form-status error show';
+          statusEl.textContent = 'Please review the highlighted fields above.';
+          return;
+        }
+
+        var summaryText = [
+          'CampusToday Demo Enquiry',
+          '------------------------',
+          'School: ' + school,
+          'Contact Name: ' + name,
+          'Designation: ' + desig,
+          'Phone: ' + phone,
+          'Email: ' + email,
+          'School Type: ' + type,
+          'Student Strength: ' + strength,
+          'Requirements: ' + (reqs || 'Not specified')
+        ].join('\n');
+
+        var mailtoHref = 'mailto:meetprasadviswa@gmail.com?subject=' +
+          encodeURIComponent('CampusToday Demo Request — ' + school) +
+          '&body=' + encodeURIComponent(summaryText);
+
+        statusEl.className = 'form-status notice show';
+        statusEl.innerHTML =
+          '<strong>Your enquiry details are validated and ready to send.</strong> ' +
+          'Automated server-side form submission is not yet connected on this static page—please send your pre-filled enquiry via email or copy the summary and call +91 95855 73341.' +
+          '<div class="status-actions">' +
+          '<a class="btn btn-primary btn-sm" href="' + mailtoHref + '">Open Email Draft</a>' +
+          '<button type="button" class="btn btn-secondary btn-sm" id="copyEnquiryBtn">Copy Enquiry Summary</button>' +
+          '</div>';
+
+        var copyBtn = document.getElementById('copyEnquiryBtn');
+        if (copyBtn && navigator.clipboard) {
+          copyBtn.addEventListener('click', function () {
+            navigator.clipboard.writeText(summaryText).then(function () {
+              copyBtn.textContent = 'Copied to Clipboard';
+            });
+          });
+        }
+      });
     })();
   </script>
 </body>
