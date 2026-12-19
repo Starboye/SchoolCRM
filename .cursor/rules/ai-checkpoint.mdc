@@ -18,8 +18,8 @@ This file is the **handoff log** for any agent or model working on SchoolCRM. Do
 ## Current checkpoint
 
 - **Product:** Asimos school CRM, PHP 8.2 + MariaDB `asimos`, NiceAdmin UI, XAMPP-style local DB (`127.0.0.1`, user `root`, empty pass in `config/db.php` and many mysqli calls).
-- **Last knowledge pass:** 2026-09-04 — CampusToday rebrand + marketing landing page.
-- **Last code change:** `config/app.php` branding helpers, `assets/img/campustoday/`, `.env`, marketing page, `brand.css`.
+- **Last knowledge pass:** 2026-12-19 — Phase 1 security remediation on `security/phase1-remediation`.
+- **Last code change:** CSRF, Secure cookies behind trusted HTTPS proxies, login throttling, hashed new passwords, prepared statements, teacher allocation checks, leftover endpoint lockdown.
 - **Git note (as of 2026-08-30):** `asimos_02-02-2026.sql` was deleted in working tree (`D` in status).
 - **Do not redo:** mapping folders, listing admin/teacher/student PHP pages, inferring access 0/1/2, discovering dual student logins.
 
@@ -43,6 +43,15 @@ This file is the **handoff log** for any agent or model working on SchoolCRM. Do
 - No project-level PHPUnit/CI.
 
 ## Work log (newest first)
+
+### 2026-12-19 — Phase 1 security remediation (local only)
+
+- **Branch:** `security/phase1-remediation`. No commit/push/deploy.
+- **Implemented:** CSRF helpers + POST enforcement; HTTPS cookie Secure only for direct HTTPS or trusted proxy `X-Forwarded-Proto`; consistent logout; retired unauthenticated leftover endpoints; shared DB helpers; hashed required passwords for new students/teachers; prepared statements on touched student/teacher queries; teacher allocation checks; teacher school-wide announcements blocked; approvals GET permission; temporary login throttling on existing optional tables.
+- **RBAC fallback:** left unchanged. Local inventory found 1 admin with a role assignment; production role coverage was not verified.
+- **Git:** data dumps and `docs/DEMO_CREDENTIALS.md` untracked via `git rm --cached`; local files and `local-backups/` copies kept. Schema SQL remains tracked.
+- **Tests:** PHP lint clean. Smoke test 52/53; `.env` missing locally. Role login regression blocked later by local Windows MySQL socket exhaustion. One earlier CSRF login POST reached admin dashboard.
+- **Next:** User review. Do not commit until asked. Re-run role/CSRF browser tests after local MySQL sockets recover. Set `TRUSTED_PROXIES` before HTTPS production deploy.
 
 ### 2026-09-07 — GitHub deploy path for GCP web (app.campustoday.in)
 

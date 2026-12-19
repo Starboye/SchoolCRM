@@ -1,3 +1,6 @@
+<?php
+require_once __DIR__ . '/teacher_auth.php';
+?>
   <ul class="sidebar-nav" id="sidebar-nav">
     <li class="nav-item">
       <a class="nav-link collapsed" href="dashboard.php"><i class="bi bi-grid"></i><span>Dashboard</span></a>

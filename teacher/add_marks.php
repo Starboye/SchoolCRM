@@ -19,12 +19,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($standard === '' || $section === '' || $testName === '') {
         $saveMessage = 'Class, section, and exam name are required.';
         $saveMessageType = 'danger';
+    } elseif (!teacher_is_allocated($conn, (string)$teacher_id, $standard, $section)) {
+        $saveMessage = 'You are not allocated to this class.';
+        $saveMessageType = 'danger';
     } else {
         $studentIds = [];
         if ($target === 'student') {
             $sid = trim((string)($_POST['student_id'] ?? ''));
-            if ($sid !== '') {
-                $studentIds[] = $sid;
+            if ($sid !== '' && teacher_can_access_student($conn, (string)$teacher_id, $sid)) {
+                $chkStudent = $conn->prepare('SELECT 1 FROM student_info WHERE id = ? AND standard = ? AND section = ? LIMIT 1');
+                $chkStudent->bind_param('sss', $sid, $standard, $section);
+                $chkStudent->execute();
+                if ($chkStudent->get_result()->num_rows > 0) {
+                    $studentIds[] = $sid;
+                }
+                $chkStudent->close();
             }
         } else {
             $stmt = $conn->prepare('SELECT id FROM student_info WHERE standard = ? AND section = ?');
@@ -40,6 +49,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $saved = 0;
         foreach ($studentIds as $studentId) {
             foreach ($marksData as $subjectName => $vals) {
+                $subjectName = (string)$subjectName;
+                if (!teacher_is_allocated($conn, (string)$teacher_id, $standard, $section, $subjectName)) {
+                    continue;
+                }
                 $obtained = trim((string)($vals['obtained'] ?? ''));
                 $total    = trim((string)($vals['total'] ?? ''));
                 if ($obtained === '' && $total === '') {
@@ -91,37 +104,63 @@ if (isset($_GET['action'])) {
 
     // Load sections
     if ($_GET['action'] === 'sections') {
-        $std = $_GET['standard'];
-        $res = $conn->query("SELECT section FROM class_sections WHERE standard='$std'");
+        $std = trim((string)($_GET['standard'] ?? ''));
         echo "<option value=''>Select</option>";
+        $stmt = $conn->prepare(
+            'SELECT DISTINCT section FROM teacher_subject_allocation
+             WHERE teacher_id = ? AND standard = ? ORDER BY section'
+        );
+        $stmt->bind_param('ss', $teacher_id, $std);
+        $stmt->execute();
+        $res = $stmt->get_result();
         while ($r = $res->fetch_assoc()) {
-            echo "<option value='{$r['section']}'>{$r['section']}</option>";
+            echo "<option value='" . e((string)$r['section']) . "'>" . e((string)$r['section']) . "</option>";
         }
+        $stmt->close();
         exit;
     }
 
     // Load students
     if ($_GET['action'] === 'students') {
-        $std = $_GET['standard'];
-        $sec = $_GET['section'];
-        $res = $conn->query("SELECT id, name FROM student_info WHERE standard='$std' AND section='$sec'");
+        $std = trim((string)($_GET['standard'] ?? ''));
+        $sec = trim((string)($_GET['section'] ?? ''));
         echo "<option value=''>Select</option>";
-        while ($r = $res->fetch_assoc()) {
-            echo "<option value='{$r['id']}'>{$r['name']} ({$r['id']})</option>";
+        if (teacher_is_allocated($conn, (string)$teacher_id, $std, $sec)) {
+            $stmt = $conn->prepare('SELECT id, name FROM student_info WHERE standard = ? AND section = ? ORDER BY name');
+            $stmt->bind_param('ss', $std, $sec);
+            $stmt->execute();
+            $res = $stmt->get_result();
+            while ($r = $res->fetch_assoc()) {
+                echo "<option value='" . e((string)$r['id']) . "'>" . e((string)$r['name']) . " (" . e((string)$r['id']) . ")</option>";
+            }
+            $stmt->close();
         }
         exit;
     }
 
     // Load subjects
     if ($_GET['action'] === 'subjects') {
-        $res = $conn->query("SELECT subject_name FROM subjects ORDER BY subject_name");
-        while ($r = $res->fetch_assoc()) {
-            echo "
+        $std = trim((string)($_GET['standard'] ?? ''));
+        $sec = trim((string)($_GET['section'] ?? ''));
+        if ($std !== '' && $sec !== '' && teacher_is_allocated($conn, (string)$teacher_id, $std, $sec)) {
+            $stmt = $conn->prepare(
+                'SELECT DISTINCT subject_name FROM teacher_subject_allocation
+                 WHERE teacher_id = ? AND standard = ? AND section = ?
+                 ORDER BY subject_name'
+            );
+            $stmt->bind_param('sss', $teacher_id, $std, $sec);
+            $stmt->execute();
+            $res = $stmt->get_result();
+            while ($r = $res->fetch_assoc()) {
+                $subject = (string)$r['subject_name'];
+                echo "
             <div class='col-md-4'>
-                <label>{$r['subject_name']}</label>
-                <input type='number' name='marks[{$r['subject_name']}][obtained]' class='form-control' placeholder='Obtained'>
-                <input type='number' name='marks[{$r['subject_name']}][total]' class='form-control mt-1' placeholder='Total'>
+                <label>" . e($subject) . "</label>
+                <input type='number' name='marks[" . e($subject) . "][obtained]' class='form-control' placeholder='Obtained'>
+                <input type='number' name='marks[" . e($subject) . "][total]' class='form-control mt-1' placeholder='Total'>
             </div>";
+            }
+            $stmt->close();
         }
         exit;
     }
@@ -145,6 +184,7 @@ include __DIR__ . '/includes/teacher_header.php';
 <?php endif; ?>
 
 <form method="POST">
+<?= csrf_field() ?>
 
 <div class="row mb-3">
     <div class="col-md-3">
@@ -152,9 +192,8 @@ include __DIR__ . '/includes/teacher_header.php';
         <select id="standard" name="standard" class="form-control" onchange="loadSections()" required>
             <option value="">Select</option>
             <?php
-            $r = $conn->query("SELECT DISTINCT standard FROM class_sections ORDER BY standard");
-            while ($row = $r->fetch_assoc()) {
-                echo "<option>{$row['standard']}</option>";
+            foreach (teacher_allocated_standards($conn, (string)$teacher_id) as $stdOption) {
+                echo "<option>" . e($stdOption) . "</option>";
             }
             ?>
         </select>
@@ -207,7 +246,7 @@ function loadStudents() {
     fetch(`add_marks.php?action=students&standard=${standard.value}&section=${section.value}`)
         .then(r => r.text()).then(d => student.innerHTML = d);
 
-    fetch(`add_marks.php?action=subjects`)
+    fetch(`add_marks.php?action=subjects&standard=${standard.value}&section=${section.value}`)
         .then(r => r.text()).then(d => document.getElementById("marksBox").innerHTML = d);
 }
 

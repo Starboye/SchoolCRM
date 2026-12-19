@@ -89,6 +89,7 @@ define('DB_HOST', env_str('DB_HOST', '127.0.0.1'));
 define('DB_NAME', env_str('DB_NAME', 'asimos'));
 define('DB_USER', env_str('DB_USER', 'root'));
 define('DB_PASS', env_str('DB_PASS', ''));
+define('TRUSTED_PROXIES', env_str('TRUSTED_PROXIES', '127.0.0.1,::1'));
 
 if (!function_exists('e')) {
     function e(string $value): string {
@@ -105,6 +106,35 @@ function app_url(string $path = ''): string {
     return $base . '/' . $path;
 }
 
+function app_trusted_proxies(): array {
+    $raw = trim(TRUSTED_PROXIES);
+    if ($raw === '') {
+        return [];
+    }
+    $parts = preg_split('/\s*,\s*/', $raw) ?: [];
+    return array_values(array_filter($parts, static fn(string $ip): bool => $ip !== ''));
+}
+
+function app_request_is_https(): bool {
+    $https = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+        || ((int)($_SERVER['SERVER_PORT'] ?? 0) === 443);
+    if ($https) {
+        return true;
+    }
+
+    $remote = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    if ($remote === '' || !in_array($remote, app_trusted_proxies(), true)) {
+        return false;
+    }
+
+    $forwarded = strtolower(trim((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')));
+    if ($forwarded === '') {
+        return false;
+    }
+    $first = trim(explode(',', $forwarded)[0]);
+    return $first === 'https';
+}
+
 function app_session_start(): void {
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
@@ -113,6 +143,7 @@ function app_session_start(): void {
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => $cookiePath,
+        'secure' => app_request_is_https(),
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
@@ -188,6 +219,61 @@ function app_logout(): void {
     exit;
 }
 
+function csrf_token(): string {
+    app_session_start();
+    if (empty($_SESSION['_csrf_token']) || !is_string($_SESSION['_csrf_token'])) {
+        $_SESSION['_csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['_csrf_token'];
+}
+
+function csrf_field(): string {
+    return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
+}
+
+function csrf_request_token(): string {
+    $posted = $_POST['csrf_token'] ?? '';
+    if (is_string($posted) && $posted !== '') {
+        return $posted;
+    }
+    $header = (string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+    return $header;
+}
+
+function csrf_verify(): bool {
+    app_session_start();
+    $expected = (string)($_SESSION['_csrf_token'] ?? '');
+    $provided = csrf_request_token();
+    return $expected !== '' && $provided !== '' && hash_equals($expected, $provided);
+}
+
+function csrf_require(): void {
+    if (csrf_verify()) {
+        return;
+    }
+    http_response_code(403);
+    $ajax = strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest'
+        || str_contains(strtolower((string)($_SERVER['HTTP_ACCEPT'] ?? '')), 'application/json')
+        || isset($_SERVER['HTTP_X_CSRF_TOKEN']);
+    if ($ajax) {
+        exit('Invalid security token.');
+    }
+    exit('Invalid security token. Please reload the page and try again.');
+}
+
+function csrf_require_post(): void {
+    $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+    if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+        csrf_require();
+    }
+}
+
+function csrf_client_script(): void {
+    $token = csrf_token();
+    echo '<meta name="csrf-token" content="' . e($token) . '">' . "\n";
+    echo '<script>(function(){var m=document.querySelector(\'meta[name="csrf-token"]\');if(!m)return;var token=m.getAttribute("content")||"";function injectForms(){document.querySelectorAll("form").forEach(function(form){var method=(form.getAttribute("method")||"get").toLowerCase();if(method!=="post")return;if(form.querySelector(\'input[name="csrf_token"]\'))return;var input=document.createElement("input");input.type="hidden";input.name="csrf_token";input.value=token;form.appendChild(input);});}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",injectForms);}else{injectForms();}if(window.fetch){var origFetch=window.fetch;window.fetch=function(input,init){init=init?Object.assign({},init):{};var method=String(init.method||(input&&input.method)||"GET").toUpperCase();if(method!=="GET"&&method!=="HEAD"){var headers=new Headers(init.headers||(input&&input.headers)||{});if(!headers.has("X-CSRF-Token"))headers.set("X-CSRF-Token",token);init.headers=headers;if(typeof init.body==="string"&&init.body.indexOf("csrf_token=")===-1){var ct=String(headers.get("Content-Type")||"");if(ct.indexOf("application/x-www-form-urlencoded")!==-1||ct===""){init.body+=(init.body?"&":"")+"csrf_token="+encodeURIComponent(token);}}if(typeof FormData!=="undefined"&&init.body instanceof FormData&&!init.body.has("csrf_token")){init.body.append("csrf_token",token);}}return origFetch.call(this,input,init);};}var open=XMLHttpRequest.prototype.open;var send=XMLHttpRequest.prototype.send;XMLHttpRequest.prototype.open=function(method){this._csrfMethod=String(method||"GET").toUpperCase();return open.apply(this,arguments);};XMLHttpRequest.prototype.send=function(body){if(this._csrfMethod&&this._csrfMethod!=="GET"&&this._csrfMethod!=="HEAD"){try{this.setRequestHeader("X-CSRF-Token",token);}catch(e){}if(typeof body==="string"&&body.indexOf("csrf_token=")===-1){body+=(body?"&":"")+"csrf_token="+encodeURIComponent(token);}else if(typeof FormData!=="undefined"&&body instanceof FormData&&!body.has("csrf_token")){body.append("csrf_token",token);}}return send.call(this,body);};})();</script>' . "\n";
+}
+
 function require_login(?int $access = null): void {
     app_session_start();
     if (!isset($_SESSION['id'], $_SESSION['name'], $_SESSION['access'])) {
@@ -199,6 +285,7 @@ function require_login(?int $access = null): void {
         echo 'Forbidden.';
         exit;
     }
+    csrf_require_post();
 }
 
 function brand_asset_exists(string $relativePath): bool {
@@ -253,6 +340,7 @@ function brand_head_tags(): void {
     }
     echo '<meta name="app-base-path" content="' . e(APP_BASE_PATH) . '">' . "\n";
     echo '<link rel="icon" href="' . e($faviconUrl) . '">' . "\n";
+    csrf_client_script();
 }
 
 function brand_styles(): void {

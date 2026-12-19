@@ -13,6 +13,8 @@ if ($access !== 2) {
     die('Unauthorized access');
 }
 
+csrf_require_post();
+
 $db = db_mysqli();
 
 function admin_permissions(mysqli $db, string $userId): array {

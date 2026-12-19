@@ -91,6 +91,7 @@ student_layout_start($pageTitle);
               <?php endif; ?>
 
               <form method="POST">
+                <?= csrf_field() ?>
                 <div class="mb-3">
                   <label class="form-label">Current Password</label>
                   <input type="password" name="current_password" class="form-control" required>

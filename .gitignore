@@ -2,3 +2,10 @@
 *.log
 Thumbs.db
 .DS_Store
+
+# Local database dumps and demo credentials must stay private.
+/asimos-sql-*.sql
+/asimos_02-02-2026.sql
+/asimos_db_backup_*.sql
+/docs/DEMO_CREDENTIALS.md
+/local-backups/

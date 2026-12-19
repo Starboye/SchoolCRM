@@ -15,30 +15,48 @@ function dash_count(mysqli $conn, string $sql): int {
     return (int)($row['c'] ?? 0);
 }
 
-$tid = $conn->real_escape_string($teacherId);
-$hwCount = dash_count($conn, "SELECT COUNT(*) AS c FROM homeworks WHERE teacher_id = '$tid'");
-$attCount = dash_count($conn, "SELECT COUNT(*) AS c FROM attendance WHERE markedBy = '$tid' AND date = '$today'");
-$annCount = dash_count($conn, "SELECT COUNT(*) AS c FROM notification WHERE id = '$tid' AND status = 0");
-
-$scheduleQ = $conn->query("SELECT DISTINCT standard, section FROM teacher_subject_allocation WHERE teacher_id = '$tid'");
-if (!$scheduleQ) {
-    $scheduleQ = false;
+function dash_count_stmt(mysqli $conn, string $sql, string $types, array $params): int {
+    $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        return 0;
+    }
+    $stmt->bind_param($types, ...$params);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    $row = $res ? $res->fetch_assoc() : null;
+    $stmt->close();
+    return (int)($row['c'] ?? 0);
 }
 
-$pendingAttendance = dash_count($conn,
-    "SELECT COUNT(*) AS c FROM teacher_subject_allocation tsa
-     WHERE tsa.teacher_id = '$tid'
-       AND NOT EXISTS (SELECT 1 FROM attendance a WHERE a.date = '$today' AND a.markedBy = '$tid')"
+$hwCount = dash_count_stmt($conn, 'SELECT COUNT(*) AS c FROM homeworks WHERE teacher_id = ?', 's', [$teacherId]);
+$attCount = dash_count_stmt($conn, 'SELECT COUNT(*) AS c FROM attendance WHERE markedBy = ? AND date = ?', 'ss', [$teacherId, $today]);
+$annCount = dash_count_stmt($conn, 'SELECT COUNT(*) AS c FROM notification WHERE id = ? AND status = 0', 's', [$teacherId]);
+
+$scheduleStmt = $conn->prepare('SELECT DISTINCT standard, section FROM teacher_subject_allocation WHERE teacher_id = ?');
+$scheduleQ = false;
+if ($scheduleStmt) {
+    $scheduleStmt->bind_param('s', $teacherId);
+    $scheduleStmt->execute();
+    $scheduleQ = $scheduleStmt->get_result();
+}
+
+$pendingAttendance = dash_count_stmt($conn,
+    'SELECT COUNT(*) AS c FROM teacher_subject_allocation tsa
+     WHERE tsa.teacher_id = ?
+       AND NOT EXISTS (SELECT 1 FROM attendance a WHERE a.date = ? AND a.markedBy = ?)',
+    'sss',
+    [$teacherId, $today, $teacherId]
 );
 
 $pendingMarks = 0;
 if (db_table_exists($conn, 'exams') && db_table_exists($conn, 'marks_master')) {
-    $pendingMarks = dash_count($conn,
-        "SELECT COUNT(*) AS c FROM exams e
-         WHERE e.created_by = '$tid'
-           AND NOT EXISTS (SELECT 1 FROM marks_master mm WHERE mm.exam_id = e.exam_id)"
-    );
-}
+    $pendingMarks = dash_count_stmt($conn,
+        'SELECT COUNT(*) AS c FROM exams e
+         WHERE e.created_by = ?
+           AND NOT EXISTS (SELECT 1 FROM marks_master mm WHERE mm.exam_id = e.exam_id)',
+        's',
+        [$teacherId]
+    );}
 ?>
 
 <!-- ======= Sidebar ======= -->

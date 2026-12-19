@@ -3,61 +3,69 @@ require_once __DIR__ . '/includes/teacher_auth.php';
 
 $teacher_id = $teacherId;
 
-/* ---------------- DB CONNECTION ---------------- */
-$conn = new mysqli("localhost", "root", "", "asimos");
-if ($conn->connect_error) {
-    die("Database connection failed");
-}
+$conn = db_mysqli();
 
 /* ---------------- AJAX HANDLERS ---------------- */
 if (isset($_GET['action'])) {
 
     /* Load sections by class */
     if ($_GET['action'] === 'sections') {
-        $standard = $_GET['standard'];
-        $res = $conn->query("SELECT section FROM class_sections WHERE standard='$standard'");
+        $standard = trim((string)($_GET['standard'] ?? ''));
         echo "<option value=''>Select</option>";
+        $stmt = $conn->prepare(
+            'SELECT DISTINCT section FROM teacher_subject_allocation
+             WHERE teacher_id = ? AND standard = ? ORDER BY section'
+        );
+        $stmt->bind_param('ss', $teacher_id, $standard);
+        $stmt->execute();
+        $res = $stmt->get_result();
         while ($r = $res->fetch_assoc()) {
-            echo "<option value='{$r['section']}'>{$r['section']}</option>";
+            echo "<option value='" . e((string)$r['section']) . "'>" . e((string)$r['section']) . "</option>";
         }
+        $stmt->close();
         exit;
     }
 
     /* Load subjects by class + section */
     if ($_GET['action'] === 'subjects') {
-        $standard = $_GET['standard'];
-        $section  = $_GET['section'];
-
-        $sql = "
-        SELECT s.subject_name
-        FROM subjects s
-        JOIN class_subjects cs ON cs.subject_id = s.id
-        JOIN class_sections c ON c.id = cs.class_section_id
-        WHERE c.standard='$standard' AND c.section='$section'
-        ";
-
-        $res = $conn->query($sql);
+        $standard = trim((string)($_GET['standard'] ?? ''));
+        $section  = trim((string)($_GET['section'] ?? ''));
         echo "<option value=''>Select</option>";
-        while ($r = $res->fetch_assoc()) {
-            echo "<option value='{$r['subject_name']}'>{$r['subject_name']}</option>";
+        if (teacher_is_allocated($conn, (string)$teacher_id, $standard, $section)) {
+            $stmt = $conn->prepare(
+                'SELECT DISTINCT subject_name FROM teacher_subject_allocation
+                 WHERE teacher_id = ? AND standard = ? AND section = ?
+                 ORDER BY subject_name'
+            );
+            $stmt->bind_param('sss', $teacher_id, $standard, $section);
+            $stmt->execute();
+            $res = $stmt->get_result();
+            while ($r = $res->fetch_assoc()) {
+                echo "<option value='" . e((string)$r['subject_name']) . "'>" . e((string)$r['subject_name']) . "</option>";
+            }
+            $stmt->close();
         }
         exit;
     }
 
     /* Load students by class + section */
     if ($_GET['action'] === 'students') {
-        $standard = $_GET['standard'];
-        $section  = $_GET['section'];
-
-        $res = $conn->query(
-            "SELECT id, name FROM student_info
-             WHERE standard='$standard' AND section='$section'
-             ORDER BY name"
-        );
-
+        $standard = trim((string)($_GET['standard'] ?? ''));
+        $section  = trim((string)($_GET['section'] ?? ''));
         echo "<option value=''>Select</option>";
-        while ($r = $res->fetch_assoc()) {
-            echo "<option value='{$r['id']}'>{$r['name']} ({$r['id']})</option>";
+        if (teacher_is_allocated($conn, (string)$teacher_id, $standard, $section)) {
+            $stmt = $conn->prepare(
+                'SELECT id, name FROM student_info
+                 WHERE standard = ? AND section = ?
+                 ORDER BY name'
+            );
+            $stmt->bind_param('ss', $standard, $section);
+            $stmt->execute();
+            $res = $stmt->get_result();
+            while ($r = $res->fetch_assoc()) {
+                echo "<option value='" . e((string)$r['id']) . "'>" . e((string)$r['name']) . " (" . e((string)$r['id']) . ")</option>";
+            }
+            $stmt->close();
         }
         exit;
     }
@@ -68,37 +76,44 @@ $msg = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $standard    = $_POST['standard'];
-    $section     = $_POST['section'];
-    $subject     = $_POST['subject_name'];
-    $date        = $_POST['date'];
-    $title       = $_POST['title'];
-    $description = $_POST['description'];
-    $target_type = $_POST['target_type'];
-    $student_id  = ($target_type === 'student') ? $_POST['student_id'] : null;
+    $standard    = trim((string)($_POST['standard'] ?? ''));
+    $section     = trim((string)($_POST['section'] ?? ''));
+    $subject     = trim((string)($_POST['subject_name'] ?? ''));
+    $date        = trim((string)($_POST['date'] ?? ''));
+    $title       = trim((string)($_POST['title'] ?? ''));
+    $description = trim((string)($_POST['description'] ?? ''));
+    $target_type = (string)($_POST['target_type'] ?? '');
+    $student_id  = ($target_type === 'student') ? trim((string)($_POST['student_id'] ?? '')) : null;
 
-    $sql = "INSERT INTO homeworks
-            (subject_name, teacher_id, standard, section, date, title, description, target_type, student_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param(
-        "sissssssi",
-        $subject,
-        $teacher_id,
-        $standard,
-        $section,
-        $date,
-        $title,
-        $description,
-        $target_type,
-        $student_id
-    );
-
-    if ($stmt->execute()) {
-        $msg = "Homework added successfully";
+    if (!teacher_is_allocated($conn, (string)$teacher_id, $standard, $section, $subject)) {
+        $msg = "You are not allocated to this class and subject.";
+    } elseif ($target_type === 'student' && ($student_id === null || $student_id === '' || !teacher_can_access_student($conn, (string)$teacher_id, $student_id))) {
+        $msg = "Selected student is not in your allocated classes.";
     } else {
-        $msg = "Failed to add homework";
+        $sql = "INSERT INTO homeworks
+                (subject_name, teacher_id, standard, section, date, title, description, target_type, student_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param(
+            "sssssssss",
+            $subject,
+            $teacher_id,
+            $standard,
+            $section,
+            $date,
+            $title,
+            $description,
+            $target_type,
+            $student_id
+        );
+
+        if ($stmt->execute()) {
+            $msg = "Homework added successfully";
+        } else {
+            $msg = "Failed to add homework";
+        }
+        $stmt->close();
     }
 }
 
@@ -116,10 +131,11 @@ include __DIR__ . '/includes/teacher_header.php';
     <h4>Add Homework</h4>
 
     <?php if ($msg): ?>
-        <div class="alert alert-info"><?= $msg ?></div>
+        <div class="alert alert-info"><?= e($msg) ?></div>
     <?php endif; ?>
 
     <form method="POST">
+        <?= csrf_field() ?>
 
         <!-- Class / Section / Subject -->
         <div class="row mb-3">
@@ -128,9 +144,8 @@ include __DIR__ . '/includes/teacher_header.php';
                 <select id="standard" name="standard" class="form-control" onchange="loadSections()" required>
                     <option value="">Select</option>
                     <?php
-                    $res = $conn->query("SELECT DISTINCT standard FROM class_sections ORDER BY standard");
-                    while ($r = $res->fetch_assoc()) {
-                        echo "<option value='{$r['standard']}'>{$r['standard']}</option>";
+                    foreach (teacher_allocated_standards($conn, (string)$teacher_id) as $stdOption) {
+                        echo "<option value='" . e($stdOption) . "'>" . e($stdOption) . "</option>";
                     }
                     ?>
                 </select>

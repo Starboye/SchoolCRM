@@ -148,31 +148,36 @@ if ($role === "admin") {
 } else {
 
   // Get student's class & section
-  $sid = $conn->real_escape_string($currentUserId);
+  $sid = (string)$currentUserId;
 
-  $res = $conn->query("
-      SELECT standard, section 
-      FROM student_info 
-      WHERE id = '$sid' 
+  $classStmt = $conn->prepare('
+      SELECT standard, section
+      FROM student_info
+      WHERE id = ?
       LIMIT 1
-  ");
+  ');
+  $classStmt->bind_param('s', $sid);
+  $classStmt->execute();
+  $res = $classStmt->get_result();
 
-  $row = $res->fetch_assoc();
+  $row = $res->fetch_assoc() ?: [];
+  $classStmt->close();
 
-  $std = $row['standard'];
-  $sec = $row['section'];
+  $std = $row['standard'] ?? '';
+  $sec = $row['section'] ?? '';
 
   $classKey = "CLASS_{$std}_{$sec}";
 
-  $notifSql = "
+  $notifStmt = $conn->prepare('
       SELECT * FROM notification
-      WHERE id = '$sid'
-         OR id = 'ALL'
-         OR id = '$classKey'
+      WHERE id = ?
+         OR id = \'ALL\'
+         OR id = ?
       ORDER BY date DESC, time DESC
-  ";
-
-  $notifRes = $conn->query($notifSql);
+  ');
+  $notifStmt->bind_param('ss', $sid, $classKey);
+  $notifStmt->execute();
+  $notifRes = $notifStmt->get_result();
 }
 
 

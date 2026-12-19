@@ -72,6 +72,7 @@ $loginError = match ($_GET['error'] ?? '') {
                   <?php endif; ?>
 
                   <form action="<?= e(app_url('backoffice/login.php')) ?>" method="post" class="row g-3 needs-validation" novalidate>
+                    <?= csrf_field() ?>
 
                     <div class="col-12">
                       <label for="yourUsername" class="form-label">Username</label>

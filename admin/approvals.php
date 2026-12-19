@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once dirname(__DIR__) . '/includes/timetable_helpers.php';
+require_permission($db,'can_manage_users');
 
 $pageTitle='Approval Workflows';
 $msg='';
