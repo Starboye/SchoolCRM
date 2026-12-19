@@ -15,6 +15,7 @@ alwaysApply: false
 ## Config & URLs
 
 - Always load `config/db.php` (pulls in `config/app.php`).
+- CSRF helpers live in `config/app.php`. `require_login()`, teacher auth, and admin bootstrap reject unsafe POST requests without a valid token.
 - Links and redirects: **`app_url('path.php')`**, never hardcoded `/Asimos/` or bare `../index.php`.
 - Unauthenticated: **`require_login($access)`** → `app_url('index.php')`. Wrong role → HTTP 403.
 - Logout: **`logout_url()`** or **`app_logout()`**.
@@ -28,7 +29,7 @@ Use prepared statements for new queries. Many legacy queries still interpolate s
 
 ## Passwords
 
-Use **`app_password_verify()`** / **`app_password_hash()`** in all password change flows. Login rehashes legacy plaintext on success (`backoffice/login.php`).
+Use **`app_password_verify()`** / **`app_password_hash()`** in all password change flows. Login rehashes legacy plaintext on success (`backoffice/login.php`). New student/teacher accounts require an admin-entered password of at least 8 characters and store a hash.
 
 ## UI
 

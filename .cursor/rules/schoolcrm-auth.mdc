@@ -13,11 +13,13 @@ alwaysApply: true
 | 1 | Teacher | `teacher/dashboard.php`; same keys |
 | 2 | Admin | `admin/dashboard.php`; same keys |
 
-Login matches **username = `user_login.name`** and password via `app_password_verify()` (supports legacy plaintext; rehashes on successful login). Radio `userType` must equal `access`.
+Login matches **username = `user_login.name`** and password via `app_password_verify()` (supports legacy plaintext; rehashes on successful login). Radio `userType` must equal `access`. Login POST requires a CSRF token. Failed logins use temporary throttling via optional `user_security` / `login_audit` tables.
 
 ## Session keys
 
 - **Main app:** `$_SESSION['id']`, `$_SESSION['name']`, `$_SESSION['access']`. `establish_user_session()` also sets `user_id` = `id` for transition compatibility.
+- Session cookies are HttpOnly + SameSite=Lax; `Secure` is set only for HTTPS, including `X-Forwarded-Proto` from `TRUSTED_PROXIES`.
+- State-changing POST requests require CSRF (`csrf_token` / `X-CSRF-Token`). Helpers: `csrf_token()`, `csrf_field()`, `csrf_verify()`, `csrf_require_post()`.
 - **`student/` portal (retired):** all `student/*.php` redirect to main portal via `app_url()`. `middleware/auth_student.php` uses `id` (syncs `user_id`) and redirects to `index.php`.
 - Teacher auth redirects unauthenticated users to `app_url('index.php')`.
 - Admin bootstrap: missing session → `../index.php`; non-admin → 403.

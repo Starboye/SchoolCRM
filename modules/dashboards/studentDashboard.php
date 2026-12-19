@@ -9,26 +9,21 @@ $row = '';
 
 $conn = db_mysqli();
 
-// 
-  $sql = "SELECT * FROM student_info WHERE name='$username' AND id='$id'";
-  $result = $conn->query($sql);
-
-//   if ($result->num_rows > 0) {
-//       $row = $result->fetch_assoc();
-//   }
+  $stmt = $conn->prepare('SELECT * FROM student_info WHERE name = ? AND id = ?');
+  $stmt->bind_param('ss', $username, $id);
+  $stmt->execute();
+  $result = $stmt->get_result();
 
   if ($result === false) {
-      // Check for errors in query execution
-      die("Error: " . $conn->error);
+      die('Unable to load student profile.');
   }
 
   if ($result->num_rows > 0) {
       $row = $result->fetch_assoc();
-      // Process $row data
   } else {
-      // No matching rows found
       echo "No results found.";
   }
+  $stmt->close();
 
 // Notification Systems 
 $ntnFrm = [];
@@ -36,16 +31,14 @@ $ntnrow = [];
 
 $student_id = $_SESSION['id'];
 
-$res = $conn->query("
-    SELECT *
-    FROM student_info
-    WHERE id = '$student_id'
-    LIMIT 1
-");
-
+$profileStmt = $conn->prepare('SELECT * FROM student_info WHERE id = ? LIMIT 1');
+$profileStmt->bind_param('s', $student_id);
+$profileStmt->execute();
+$res = $profileStmt->get_result();
 
 $row = $res->fetch_assoc();
 $student = $res->fetch_assoc();
+$profileStmt->close();
 
 
 $std = $row['standard'];
@@ -56,16 +49,16 @@ $_SESSION['section'] = $sec;
 
 $classKey = strtoupper("CLASS_{$std}_{$sec}");
 
-$notificationSql = "
+$notificationStmt = $conn->prepare("
     SELECT * FROM notification
-    WHERE TRIM(id) = '$student_id'
+    WHERE TRIM(id) = ?
        OR TRIM(id) = 'ALL'
-       OR TRIM(id) = '$classKey'
+       OR TRIM(id) = ?
     ORDER BY date DESC, time DESC
-";
-
-
-$notificationRes = $conn->query($notificationSql);
+");
+$notificationStmt->bind_param('ss', $student_id, $classKey);
+$notificationStmt->execute();
+$notificationRes = $notificationStmt->get_result();
 
 if ($notificationRes && $notificationRes->num_rows > 0) {
     while ($nrow = $notificationRes->fetch_assoc()) {
@@ -77,6 +70,7 @@ if ($notificationRes && $notificationRes->num_rows > 0) {
     $ntnFrm[]  = 'System';
     $ntnrow[]  = 'No Notification';
 }
+$notificationStmt->close();
 
 /* FINAL SAFETY CHECK */
 if (!empty($ntnFrm) && !empty($ntnrow) && count($ntnFrm) === count($ntnrow)) {
@@ -88,9 +82,11 @@ if (!empty($ntnFrm) && !empty($ntnrow) && count($ntnFrm) === count($ntnrow)) {
   
 //
   $date = date("Y-m-d");
-  $attendanceTodaySql = "SELECT status FROM attendance WHERE name='$username' AND id='$id' AND date= '$date'";
-  $attendanceTodayResult1 = $conn->query($attendanceTodaySql);
-  $attendanceTodayResult = $attendanceTodayResult1->fetch_assoc();
+  $attendanceTodayStmt = $conn->prepare('SELECT status FROM attendance WHERE name = ? AND id = ? AND date = ?');
+  $attendanceTodayStmt->bind_param('sss', $username, $id, $date);
+  $attendanceTodayStmt->execute();
+  $attendanceTodayResult = $attendanceTodayStmt->get_result()->fetch_assoc();
+  $attendanceTodayStmt->close();
 
   if ($attendanceTodayResult < 0 || $attendanceTodayResult==0) {
     $attendanceTodayResult['status'] = "1";
@@ -98,59 +94,42 @@ if (!empty($ntnFrm) && !empty($ntnrow) && count($ntnFrm) === count($ntnrow)) {
   
 
 // 
-  $attendanceCountSql = "SELECT count(*) as count FROM attendance WHERE name='$username' AND id='$id' AND status='0'";
-  $resultSql1 = $conn->query($attendanceCountSql);
-  $attendanceCount = $resultSql1->fetch_assoc();
+  $attendanceCountStmt = $conn->prepare("SELECT count(*) as count FROM attendance WHERE name = ? AND id = ? AND status = '0'");
+  $attendanceCountStmt->bind_param('ss', $username, $id);
+  $attendanceCountStmt->execute();
+  $attendanceCount = $attendanceCountStmt->get_result()->fetch_assoc();
+  $attendanceCountStmt->close();
 
-
-
-// Term 1 Marks
-  $marks = "SELECT * FROM marks_new WHERE id='$id' and testName ='Term 1'";
-  $marks_result1 = $conn->query($marks);
-
-  if($marks_result1->num_rows > 0) {
-      while ($mks = $marks_result1->fetch_assoc()) {
-        $term1_marks[0] = $mks['english'];
-        $term1_marks[1] = $mks['tamil'];
-        $term1_marks[2] = $mks['maths'];
-        $term1_marks[3] = $mks['science'];
-        $term1_marks[4] = $mks['social'];
-      }
+function student_dashboard_term_marks(mysqli $conn, string $id, string $termName): array {
+    $marks = [];
+    $stmt = $conn->prepare('SELECT * FROM marks_new WHERE id = ? AND testName = ?');
+    $stmt->bind_param('ss', $id, $termName);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    if ($res && $res->num_rows > 0) {
+        while ($mks = $res->fetch_assoc()) {
+            $marks[0] = $mks['english'];
+            $marks[1] = $mks['tamil'];
+            $marks[2] = $mks['maths'];
+            $marks[3] = $mks['science'];
+            $marks[4] = $mks['social'];
+        }
     } else {
-      $term1_marks[0] = "No Marks Data Available.";
+        $marks[0] = "No Marks Data Available.";
     }
+    $stmt->close();
+    return $marks;
+}
 
-// Term 2 Marks
-  $marks2 = "SELECT * FROM marks_new WHERE id='$id' and testName ='Term 2'";
-  $marks_result2 = $conn->query($marks2);
+$term1_marks = student_dashboard_term_marks($conn, (string)$id, 'Term 1');
+$term2_marks = student_dashboard_term_marks($conn, (string)$id, 'Term 2');
+$term3_marks = student_dashboard_term_marks($conn, (string)$id, 'Term 3');
 
-  if($marks_result2->num_rows > 0) {
-      while ($mks2 = $marks_result2->fetch_assoc()) {
-        $term2_marks[0] = $mks2['english'];
-        $term2_marks[1] = $mks2['tamil'];
-        $term2_marks[2] = $mks2['maths'];
-        $term2_marks[3] = $mks2['science'];
-        $term2_marks[4] = $mks2['social'];
-      }
-    } else {
-      $term2_marks[0] = "No Marks Data Available.";
-    }
-
-// Term 3 Marks
-  $marks3 = "SELECT * FROM marks_new WHERE id='$id' and testName ='Term 3'";
-  $marks_result3 = $conn->query($marks3);
-
-  if($marks_result3->num_rows > 0) {
-      while ($mks3 = $marks_result3->fetch_assoc()) {
-        $term3_marks[0] = $mks3['english'];
-        $term3_marks[1] = $mks3['tamil'];
-        $term3_marks[2] = $mks3['maths'];
-        $term3_marks[3] = $mks3['science'];
-        $term3_marks[4] = $mks3['social'];
-      }
-    } else {
-      $term3_marks[0] = "No Marks Data Available.";
-    }
+$term1Name = 'Term 1';
+$marksStmt1 = $conn->prepare('SELECT * FROM marks_new WHERE id = ? AND testName = ?');
+$marksStmt1->bind_param('ss', $id, $term1Name);
+$marksStmt1->execute();
+$marks_result1 = $marksStmt1->get_result();
 
 // Assessment
     $assess0 = [];
@@ -158,8 +137,10 @@ if (!empty($ntnFrm) && !empty($ntnrow) && count($ntnFrm) === count($ntnrow)) {
     $assess2 = [];
     $assess3 = [];
     $assess4 = [];
-    $assessmentSql = "SELECT * FROM assessments WHERE id='$id'";
-    $assessmentRes = $conn->query($assessmentSql);
+    $assessmentStmt = $conn->prepare('SELECT * FROM assessments WHERE id = ?');
+    $assessmentStmt->bind_param('s', $id);
+    $assessmentStmt->execute();
+    $assessmentRes = $assessmentStmt->get_result();
 
     if ($assessmentRes && $assessmentRes->num_rows > 0) {
       while ($assRow = $assessmentRes->fetch_assoc()) {
@@ -890,8 +871,12 @@ include dirname(__DIR__, 2) . '/partials/header.php';
             
               // Capture POST request from fetch() and store in session
               if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selected_term'])) {
-                  $_SESSION['selected_term'] = $_POST['selected_term'];
-                  echo "Term Saved: " . $_SESSION['selected_term'];
+                  $postedTerm = (string)$_POST['selected_term'];
+                  if (!in_array($postedTerm, ['Term 1', 'Term 2', 'Term 3'], true)) {
+                      $postedTerm = 'Term 1';
+                  }
+                  $_SESSION['selected_term'] = $postedTerm;
+                  echo "Term Saved: " . e($_SESSION['selected_term']);
                   exit; // Stop further HTML rendering during fetch call
               }
 

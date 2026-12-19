@@ -3,6 +3,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 require_permission($db, 'can_manage_users');
 $pageTitle = 'Manage Teachers';
 $msg = '';
+$msgType = 'success';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -18,8 +19,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fullName = trim($first . ' ' . $last);
 
         if ($id !== '' && $first !== '') {
-            $exists = mysqli_fetch_assoc(mysqli_query($db, "SELECT teacher_id FROM teacher_info WHERE teacher_id='" . mysqli_real_escape_string($db, $id) . "'"));
-            if ($exists) {
+            $existsStmt = mysqli_prepare($db, 'SELECT teacher_id FROM teacher_info WHERE teacher_id = ? LIMIT 1');
+            mysqli_stmt_bind_param($existsStmt, 's', $id);
+            mysqli_stmt_execute($existsStmt);
+            $exists = mysqli_fetch_assoc(mysqli_stmt_get_result($existsStmt));
+            mysqli_stmt_close($existsStmt);
+            if (!$exists && ($password === '' || strlen($password) < 8)) {
+                $msg = 'A login password of at least 8 characters is required for new teachers.';
+                $msgType = 'danger';
+            } elseif ($exists) {
                 $stmt = mysqli_prepare($db, "UPDATE teacher_info SET first_name=?, last_name=?, phone=?, email=?, job_title=? WHERE teacher_id=?");
                 mysqli_stmt_bind_param($stmt, 'ssssss', $first, $last, $phone, $email, $job, $id);
                 mysqli_stmt_execute($stmt);
@@ -36,11 +44,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 mysqli_stmt_execute($stmt);
                 mysqli_stmt_close($stmt);
 
-                if ($password === '') {
-                    $password = 'pass123';
-                }
+                $passwordHash = app_password_hash($password);
                 $stmt = mysqli_prepare($db, "INSERT INTO user_login (id, name, password, access) VALUES (?, ?, ?, 1)");
-                mysqli_stmt_bind_param($stmt, 'sss', $id, $fullName, $password);
+                mysqli_stmt_bind_param($stmt, 'sss', $id, $fullName, $passwordHash);
                 @mysqli_stmt_execute($stmt);
                 mysqli_stmt_close($stmt);
                 $msg = 'Teacher added successfully.';
@@ -65,8 +71,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $edit = null;
 if (isset($_GET['edit'])) {
-    $idEsc = mysqli_real_escape_string($db, $_GET['edit']);
-    $edit = mysqli_fetch_assoc(mysqli_query($db, "SELECT * FROM teacher_info WHERE teacher_id='$idEsc' LIMIT 1"));
+    $editId = trim((string)$_GET['edit']);
+    $editStmt = mysqli_prepare($db, 'SELECT * FROM teacher_info WHERE teacher_id = ? LIMIT 1');
+    mysqli_stmt_bind_param($editStmt, 's', $editId);
+    mysqli_stmt_execute($editStmt);
+    $edit = mysqli_fetch_assoc(mysqli_stmt_get_result($editStmt));
+    mysqli_stmt_close($editStmt);
 }
 
 $teachers = mysqli_query($db, "SELECT teacher_id, first_name, last_name, phone, email, job_title FROM teacher_info ORDER BY first_name, last_name");
@@ -77,7 +87,7 @@ include __DIR__ . '/includes/sidebar.php';
 <main id="main" class="main">
   <div class="pagetitle"><h1>Teachers</h1></div>
 
-  <?php if ($msg): ?><div class="alert alert-success"><?= e($msg) ?></div><?php endif; ?>
+  <?php if ($msg): ?><div class="alert alert-<?= e($msgType) ?>"><?= e($msg) ?></div><?php endif; ?>
 
   <div class="card"><div class="card-body">
     <h5 class="card-title"><?= $edit ? 'Edit Teacher' : 'Add Teacher' ?></h5>
@@ -89,7 +99,7 @@ include __DIR__ . '/includes/sidebar.php';
       <div class="col-md-2"><input name="phone" class="form-control" placeholder="Phone" value="<?= e($edit['phone'] ?? '') ?>"></div>
       <div class="col-md-2"><input name="email" class="form-control" placeholder="Email" value="<?= e($edit['email'] ?? '') ?>"></div>
       <div class="col-md-2"><input name="job_title" class="form-control" placeholder="Job Title" value="<?= e($edit['job_title'] ?? '') ?>"></div>
-      <?php if (!$edit): ?><div class="col-md-2"><input name="password" class="form-control" placeholder="Login Password"></div><?php endif; ?>
+      <?php if (!$edit): ?><div class="col-md-2"><input name="password" type="password" class="form-control" placeholder="Login Password" required minlength="8" autocomplete="new-password"></div><?php endif; ?>
       <div class="col-md-2"><button class="btn btn-primary w-100"><?= $edit ? 'Update' : 'Save' ?></button></div>
       <?php if ($edit): ?><div class="col-md-2"><a class="btn btn-secondary w-100" href="teachers.php">Cancel</a></div><?php endif; ?>
     </form>

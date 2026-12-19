@@ -10,6 +10,8 @@ if (!isset($_SESSION['id'], $_SESSION['access'])) {
     exit;
 }
 
+csrf_require_post();
+
 $query = trim((string)($_GET['q'] ?? $_POST['q'] ?? ''));
 $access = (int)$_SESSION['access'];
 $match = portal_search_resolve($query, $access);

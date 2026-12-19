@@ -12,8 +12,10 @@ $conn = db_mysqli();
 
 // ---------- 1. Fetch student info ----------
 $studentInfo = null;
-$studentSql  = "SELECT * FROM student_info WHERE id = '$id' LIMIT 1";
-$studentRes  = $conn->query($studentSql);
+$studentStmt = $conn->prepare('SELECT * FROM student_info WHERE id = ? LIMIT 1');
+$studentStmt->bind_param('s', $id);
+$studentStmt->execute();
+$studentRes  = $studentStmt->get_result();
 
 if ($studentRes && $studentRes->num_rows > 0) {
   $studentInfo = $studentRes->fetch_assoc();
@@ -25,6 +27,7 @@ if ($studentRes && $studentRes->num_rows > 0) {
     'section'  => null,
   ];
 }
+$studentStmt->close();
 
 // ---------- 2. Determine selected term ----------
 $validTerms = ["Term 1", "Term 2", "Term 3"];
@@ -55,8 +58,10 @@ $hasStudentMarks = false;
 $studentTotal    = 0;
 $perSubjectMax   = 100; // assuming each subject is out of 100
 
-$marksSql = "SELECT * FROM marks_new WHERE id = '$id' AND testName = '$selectedTerm' LIMIT 1";
-$marksRes = $conn->query($marksSql);
+$marksStmt = $conn->prepare('SELECT * FROM marks_new WHERE id = ? AND testName = ? LIMIT 1');
+$marksStmt->bind_param('ss', $id, $selectedTerm);
+$marksStmt->execute();
+$marksRes = $marksStmt->get_result();
 
 if ($marksRes && $marksRes->num_rows > 0) {
   $row = $marksRes->fetch_assoc();
@@ -70,6 +75,7 @@ if ($marksRes && $marksRes->num_rows > 0) {
   }
   $hasStudentMarks = true;
 }
+$marksStmt->close();
 
 // ---------- 4. Fetch class-level stats (average + topper + rank) ----------
 $classAvg   = array_fill_keys($subjects, 0);
@@ -81,13 +87,14 @@ $classSize  = 0;
 $percentile = null;
 
 // Compute over ALL students in marks_new for that term
-$classSql = "
+$classStmt = $conn->prepare('
   SELECT id, english, tamil, maths, science, social
   FROM marks_new
-  WHERE testName = '" . $conn->real_escape_string($selectedTerm) . "'
-";
-
-$classRes = $conn->query($classSql);
+  WHERE testName = ?
+');
+$classStmt->bind_param('s', $selectedTerm);
+$classStmt->execute();
+$classRes = $classStmt->get_result();
 
 if ($classRes && $classRes->num_rows > 0) {
   $sums = array_fill_keys($subjects, 0);

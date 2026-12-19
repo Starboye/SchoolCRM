@@ -26,8 +26,8 @@ For backwards compatibility, original root URLs remain available as lightweight 
 ## 2) Getting Started
 
 1. Install and run a PHP server (Apache/Nginx or `php -S`).
-2. Create/import MySQL database (`asimos`) and required tables.
-3. Update DB credentials in `config/db.php` if needed.
+2. Create the MySQL database (`asimos`) and import schema files from `admin/schema/` plus `database/migrations/`. Keep any full data dump in a private local folder; do not commit dumps or `docs/DEMO_CREDENTIALS.md`.
+3. Copy `.env.example` to `.env` and set DB credentials. Leave `TRUSTED_PROXIES` as localhost unless a known reverse proxy terminates HTTPS.
 4. Open `index.php` and log in with one of the supported roles.
 
 ## 3) Documentation

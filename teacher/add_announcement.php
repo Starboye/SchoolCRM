@@ -3,39 +3,46 @@ require_once __DIR__ . '/includes/teacher_auth.php';
 
 $teacher_id = $teacherId;
 
-/* ---------------- DB CONNECTION ---------------- */
-$conn = new mysqli("localhost", "root", "", "asimos");
-if ($conn->connect_error) {
-    die("Database connection failed");
-}
+$conn = db_mysqli();
 
 /* ---------------- AJAX HANDLERS ---------------- */
 if (isset($_GET['action'])) {
 
     if ($_GET['action'] === 'sections') {
-        $standard = $_GET['standard'];
-        $res = $conn->query("SELECT section FROM class_sections WHERE standard='$standard'");
+        $standard = trim((string)($_GET['standard'] ?? ''));
         echo "<option value=''>Select</option>";
+        $stmt = $conn->prepare(
+            'SELECT DISTINCT section FROM teacher_subject_allocation
+             WHERE teacher_id = ? AND standard = ? ORDER BY section'
+        );
+        $stmt->bind_param('ss', $teacher_id, $standard);
+        $stmt->execute();
+        $res = $stmt->get_result();
         while ($r = $res->fetch_assoc()) {
-            echo "<option value='{$r['section']}'>{$r['section']}</option>";
+            echo "<option value='" . e((string)$r['section']) . "'>" . e((string)$r['section']) . "</option>";
         }
+        $stmt->close();
         exit;
     }
 
     if ($_GET['action'] === 'students') {
-        $standard = $_GET['standard'];
-        $section  = $_GET['section'];
-
-        $res = $conn->query("
-            SELECT id, name 
-            FROM student_info 
-            WHERE standard='$standard' AND section='$section'
-            ORDER BY name
-        ");
-
+        $standard = trim((string)($_GET['standard'] ?? ''));
+        $section  = trim((string)($_GET['section'] ?? ''));
         echo "<option value=''>Select</option>";
-        while ($r = $res->fetch_assoc()) {
-            echo "<option value='{$r['id']}'>{$r['name']} ({$r['id']})</option>";
+        if (teacher_is_allocated($conn, (string)$teacher_id, $standard, $section)) {
+            $stmt = $conn->prepare("
+                SELECT id, name
+                FROM student_info
+                WHERE standard = ? AND section = ?
+                ORDER BY name
+            ");
+            $stmt->bind_param('ss', $standard, $section);
+            $stmt->execute();
+            $res = $stmt->get_result();
+            while ($r = $res->fetch_assoc()) {
+                echo "<option value='" . e((string)$r['id']) . "'>" . e((string)$r['name']) . " (" . e((string)$r['id']) . ")</option>";
+            }
+            $stmt->close();
         }
         exit;
     }
@@ -46,63 +53,60 @@ $msg = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $message     = trim($_POST['message']);
-    $target_type = $_POST['target_type'];
-    $standard    = $_POST['standard'] ?? null;
-    $section     = $_POST['section'] ?? null;
-    $student_id  = $_POST['student_id'] ?? null;
-
-    // if ($target_type === 'all') {
-    //     $receiver_id = 'ALL';
-    // }
-    // elseif ($target_type === 'class') {
-    //     $receiver_id = "CLASS_{$standard}_{$section}";
-    // }
-    // elseif ($target_type === 'student') {
-    //     $receiver_id = $student_id;
-    // }
-    // else {
-    //     $receiver_id = $student_id;
-    // }
+    $message     = trim((string)($_POST['message'] ?? ''));
+    $target_type = (string)($_POST['target_type'] ?? '');
+    $standard    = trim((string)($_POST['standard'] ?? ''));
+    $section     = trim((string)($_POST['section'] ?? ''));
+    $student_id  = trim((string)($_POST['student_id'] ?? ''));
+    $receiver_id = '';
 
     if ($target_type === 'all') {
-    $receiver_id = 'ALL';
-    }
-    elseif ($target_type === 'class') {
-        $receiver_id = strtoupper("CLASS_{$standard}_{$section}");
-    }
-    elseif ($target_type === 'student') {
-        $receiver_id = $student_id;
-    }
-    else {
-        $receiver_id = $student_id;
-    }
-
-
-    $date = date("Y-m-d");
-    $time = date("H:i");
-    $status = 0;
-
-    $stmt = $conn->prepare("
-        INSERT INTO notification
-        (id, notification, sentBy, date, time, status)
-        VALUES (?, ?, ?, ?, ?, ?)
-    ");
-
-    $stmt->bind_param(
-        "sssssi",
-        $receiver_id,
-        $message,
-        $teacher_id,
-        $date,
-        $time,
-        $status
-    );
-
-    if ($stmt->execute()) {
-        $msg = "Announcement sent successfully";
+        $msg = "School-wide announcements can only be sent by administrators.";
+    } elseif ($target_type === 'class') {
+        if (!teacher_is_allocated($conn, (string)$teacher_id, $standard, $section)) {
+            $msg = "You are not allocated to this class.";
+        } else {
+            $receiver_id = strtoupper("CLASS_{$standard}_{$section}");
+        }
+    } elseif ($target_type === 'student') {
+        if ($student_id === '' || !teacher_can_access_student($conn, (string)$teacher_id, $student_id)) {
+            $msg = "Selected student is not in your allocated classes.";
+        } else {
+            $receiver_id = $student_id;
+        }
     } else {
-        $msg = "Failed to send announcement";
+        $msg = "Invalid announcement target.";
+    }
+
+    if ($receiver_id !== '' && $message !== '') {
+        $date = date("Y-m-d");
+        $time = date("H:i");
+        $status = 0;
+
+        $stmt = $conn->prepare("
+            INSERT INTO notification
+            (id, notification, sentBy, date, time, status)
+            VALUES (?, ?, ?, ?, ?, ?)
+        ");
+
+        $stmt->bind_param(
+            "sssssi",
+            $receiver_id,
+            $message,
+            $teacher_id,
+            $date,
+            $time,
+            $status
+        );
+
+        if ($stmt->execute()) {
+            $msg = "Announcement sent successfully";
+        } else {
+            $msg = "Failed to send announcement";
+        }
+        $stmt->close();
+    } elseif ($msg === '' && $message === '') {
+        $msg = "Announcement message cannot be empty.";
     }
 }
 
@@ -120,15 +124,15 @@ include __DIR__ . '/includes/teacher_header.php';
     <h4>Add Announcement</h4>
 
     <?php if ($msg): ?>
-        <div class="alert alert-info"><?= $msg ?></div>
+        <div class="alert alert-info"><?= e($msg) ?></div>
     <?php endif; ?>
 
     <form method="POST">
+        <?= csrf_field() ?>
 
         <div class="mb-3">
             <label>Send To</label>
                 <select name="target_type" class="form-control" onchange="toggleTarget(this)" required>
-                    <option value="all">All Students</option>
                     <option value="class">Entire Class</option>
                     <option value="student">Single Student</option>
                 </select>
@@ -137,7 +141,7 @@ include __DIR__ . '/includes/teacher_header.php';
 
         
 
-        <div id="classBox" style="display:none;">
+        <div id="classBox">
             <div class="row mb-3">
                 <div class="col-md-6">
                     <label>Class</label>
@@ -145,9 +149,8 @@ include __DIR__ . '/includes/teacher_header.php';
                             onchange="loadSections()" >
                         <option value="">Select</option>
                         <?php
-                        $res = $conn->query("SELECT DISTINCT standard FROM class_sections ORDER BY standard");
-                        while ($r = $res->fetch_assoc()) {
-                            echo "<option value='{$r['standard']}'>{$r['standard']}</option>";
+                        foreach (teacher_allocated_standards($conn, (string)$teacher_id) as $stdOption) {
+                            echo "<option value='" . e($stdOption) . "'>" . e($stdOption) . "</option>";
                         }
                         ?>
                     </select>

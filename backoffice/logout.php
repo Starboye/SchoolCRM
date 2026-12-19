@@ -1,14 +1,5 @@
 <?php
-// Start the session
-session_start();
+declare(strict_types=1);
 
-// Unset all session variables
-$_SESSION = array();
-
-// Destroy the session
-session_destroy();
-
-// Redirect to the login page or any other page after logout
-header("Location: ../index.php");
-exit;
-?>
+require_once __DIR__ . '/../config/app.php';
+app_logout();

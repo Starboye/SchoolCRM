@@ -15,6 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_SESSION['id'], $_SESSION['
     exit;
 }
 
+csrf_require();
+
 $sessionId       = (string)$_SESSION['id'];
 $username        = (string)$_SESSION['name'];
 $postedId        = trim((string)($_POST['id'] ?? ''));

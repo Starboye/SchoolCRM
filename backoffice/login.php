@@ -2,10 +2,16 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/login_throttle.php';
 app_session_start();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . app_url('index.php'));
+    exit;
+}
+
+if (!csrf_verify()) {
+    header('Location: ' . app_url('index.php') . '?error=invalid');
     exit;
 }
 
@@ -28,6 +34,13 @@ $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
+$knownUserId = $user ? (string)$user['id'] : null;
+if (login_throttle_is_blocked($conn, $knownUserId, $ip)) {
+    login_audit($conn, $knownUserId, $username, 'failed', $ip, $ua);
+    header('Location: ' . app_url('index.php') . '?error=credentials');
+    exit;
+}
+
 function login_audit(mysqli $conn, ?string $userId, string $username, string $status, string $ip, string $ua): void {
     if (!db_table_exists($conn, 'login_audit')) {
         return;
@@ -41,13 +54,15 @@ function login_audit(mysqli $conn, ?string $userId, string $username, string $st
 }
 
 if (!$user || !app_password_verify($password, (string)$user['password'])) {
-    login_audit($conn, null, $username, 'failed', $ip, $ua);
+    login_audit($conn, $knownUserId, $username, 'failed', $ip, $ua);
+    login_throttle_register_failure($conn, $knownUserId);
     header('Location: ' . app_url('index.php') . '?error=credentials');
     exit;
 }
 
 if ((int)$user['access'] !== $usertype) {
     login_audit($conn, (string)$user['id'], $username, 'failed', $ip, $ua);
+    login_throttle_register_failure($conn, (string)$user['id']);
     header('Location: ' . app_url('index.php') . '?error=role');
     exit;
 }
@@ -61,7 +76,9 @@ if (!password_is_hashed((string)$user['password'])) {
 }
 
 login_audit($conn, (string)$user['id'], $username, 'success', $ip, $ua);
+login_throttle_register_success($conn, (string)$user['id']);
 session_regenerate_id(true);
+csrf_token();
 establish_user_session($user);
 $_SESSION['portal_boot'] = true;
 header('Location: ' . role_home((int)$user['access']));

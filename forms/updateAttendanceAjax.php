@@ -16,6 +16,8 @@ if (!isset($_SESSION['id'], $_SESSION['name'], $_SESSION['access']) || (int)$_SE
     exit('unauthorized');
 }
 
+csrf_require();
+
 $student_id = trim((string)($_POST['student_id'] ?? ''));
 $status     = (string)($_POST['status'] ?? '');
 $session    = (string)($_POST['session'] ?? '');
